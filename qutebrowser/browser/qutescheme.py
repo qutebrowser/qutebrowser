@@ -360,30 +360,35 @@ def _asciidoc_fallback_path(html_path: str) -> str | None:
 
 def _help_theme_override() -> str:
     """Build a <style> block theming qute://help pages via colors.builtin.*."""
-    c = config.val.colors.builtin
+    bg = config.val.colors.builtin.bg
+    fg = config.val.colors.builtin.fg
+    alt_bg = config.val.colors.builtin.alt_bg
+    border = config.val.colors.builtin.border
+    link_fg = config.val.colors.builtin.link.fg
+    accent_bg = config.val.colors.builtin.accent.bg
     rules = []
-    if c.bg:
-        rules.append(f"body {{ background-color: {c.bg}; }}")
-    if c.fg:
+    if bg:
+        rules.append(f"body {{ background-color: {bg}; }}")
+    if fg:
         rules.append(
             "body, ul > li > *, div.quoteblock, .monospaced, code, pre, dt, "
-            f"td.hdlist1 {{ color: {c.fg}; }}")
-    if c.alt_bg:
+            f"td.hdlist1 {{ color: {fg}; }}")
+    if alt_bg:
         rules.append(
             "div.sidebarblock > div.content, div.listingblock > div.content, "
-            f".highlight {{ background: {c.alt_bg}; }}")
-    if c.border:
+            f".highlight {{ background: {alt_bg}; }}")
+    if border:
         rules.append(
             "div.tableblock > table, table.tableblock, th.tableblock, "
-            f"td.tableblock {{ border-color: {c.border}; }}")
-    if c.link.fg:
-        rules.append(f"a, a:visited {{ color: {c.link.fg}; }}")
-    if c.accent.bg:
+            f"td.tableblock {{ border-color: {border}; }}")
+    if link_fg:
+        rules.append(f"a, a:visited {{ color: {link_fg}; }}")
+    if accent_bg:
         # Headings sit directly on the page background rather than inside an
         # accent-colored box, so they use accent.bg as a foreground color
         rules.append(
             "h1, h2, h3, h4, h5, h6, div.title, caption.title, thead, "
-            f"p.table.header, #toctitle, #author {{ color: {c.accent.bg}; }}")
+            f"p.table.header, #toctitle, #author {{ color: {accent_bg}; }}")
     if not rules:
         return ""
     return "<style type=\"text/css\">\n" + "\n".join(rules) + "\n</style>\n"

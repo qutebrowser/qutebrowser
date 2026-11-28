@@ -3332,7 +3332,8 @@ colors.builtin.secondary.alt_fg:
     none_ok: true
   default: null
   desc: >-
-    Foreground color of secondary text on alternating/zebra-striped rows on `qute://*` pages.
+    Foreground color of secondary text on alternating/zebra-striped rows on
+    `qute://*` pages.
 
     If unset, qutebrowser's default colors are used.
 
