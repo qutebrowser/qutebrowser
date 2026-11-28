@@ -3276,6 +3276,116 @@ colors.tabs.pinned.selected.even.bg:
   type: QtColor
   desc: Background color of pinned selected even tabs.
 
+colors.builtin.bg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Background color of `qute://*` pages (e.g. `qute://settings`).
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.fg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Foreground (text) color of `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.alt_bg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Alternating background color (e.g. table zebra striping) on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.alt_fg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Foreground (text) color on alternating/zebra-striped rows on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.secondary.fg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Foreground color of secondary text on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.secondary.alt_fg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Foreground color of secondary text on alternating/zebra-striped rows on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.button.bg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Background color of buttons and input fields on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.border:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Border color used on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.link.fg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Color of links on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.accent.bg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Background color of accented elements (e.g. table headers) on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
+colors.builtin.accent.fg:
+  type:
+    name: QssColor
+    none_ok: true
+  default: null
+  desc: >-
+    Foreground color of accented elements (e.g. table headers) on `qute://*` pages.
+
+    If unset, qutebrowser's default colors are used.
+
 colors.webpage.bg:
   default: white
   type:

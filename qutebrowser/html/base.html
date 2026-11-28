@@ -8,11 +8,26 @@ vim: ft=html fileencoding=utf-8 sts=4 sw=4 et:
         <meta charset="utf-8">
         <title>{{ title }}</title>
         <style type="text/css">
-            {% block style %}
+            :root {
+                {% if conf.colors.builtin.bg %}--qute-bg: {{ conf.colors.builtin.bg }};{% endif %}
+                {% if conf.colors.builtin.fg %}--qute-fg: {{ conf.colors.builtin.fg }};{% endif %}
+                {% if conf.colors.builtin.alt_bg %}--qute-alt-bg: {{ conf.colors.builtin.alt_bg }};{% endif %}
+                {% if conf.colors.builtin.alt_fg %}--qute-alt-fg: {{ conf.colors.builtin.alt_fg }};{% endif %}
+                {% if conf.colors.builtin.secondary.fg %}--qute-secondary-fg: {{ conf.colors.builtin.secondary.fg }};{% endif %}
+                {% if conf.colors.builtin.secondary.alt_fg %}--qute-secondary-alt-fg: {{ conf.colors.builtin.secondary.alt_fg }};{% endif %}
+                {% if conf.colors.builtin.button.bg %}--qute-button-bg: {{ conf.colors.builtin.button.bg }};{% endif %}
+                {% if conf.colors.builtin.border %}--qute-border: {{ conf.colors.builtin.border }};{% endif %}
+                {% if conf.colors.builtin.link.fg %}--qute-link-fg: {{ conf.colors.builtin.link.fg }};{% endif %}
+                {% if conf.colors.builtin.accent.bg %}--qute-accent-bg: {{ conf.colors.builtin.accent.bg }};{% endif %}
+                {% if conf.colors.builtin.accent.fg %}--qute-accent-fg: {{ conf.colors.builtin.accent.fg }};{% endif %}
+            }
             body {
+                background: var(--qute-bg, white);
+                color: var(--qute-fg, black);
                 margin: 0;
                 padding: 0;
             }
+            {% block style %}
             {% endblock %}
         </style>
         <script type="text/javascript">

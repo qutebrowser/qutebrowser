@@ -358,6 +358,37 @@ def _asciidoc_fallback_path(html_path: str) -> str | None:
         return None
 
 
+def _help_theme_override() -> str:
+    """Build a <style> block theming qute://help pages via colors.builtin.*."""
+    c = config.val.colors.builtin
+    rules = []
+    if c.bg:
+        rules.append(f"body {{ background-color: {c.bg}; }}")
+    if c.fg:
+        rules.append(
+            "body, ul > li > *, div.quoteblock, .monospaced, code, pre, dt, "
+            f"td.hdlist1 {{ color: {c.fg}; }}")
+    if c.alt_bg:
+        rules.append(
+            "div.sidebarblock > div.content, div.listingblock > div.content, "
+            f".highlight {{ background: {c.alt_bg}; }}")
+    if c.border:
+        rules.append(
+            "div.tableblock > table, table.tableblock, th.tableblock, "
+            f"td.tableblock {{ border-color: {c.border}; }}")
+    if c.link.fg:
+        rules.append(f"a, a:visited {{ color: {c.link.fg}; }}")
+    if c.accent.bg:
+        # Headings sit directly on the page background rather than inside an
+        # accent-colored box, so they use accent.bg as a foreground color
+        rules.append(
+            "h1, h2, h3, h4, h5, h6, div.title, caption.title, thead, "
+            f"p.table.header, #toctitle, #author {{ color: {c.accent.bg}; }}")
+    if not rules:
+        return ""
+    return "<style type=\"text/css\">\n" + "\n".join(rules) + "\n</style>\n"
+
+
 @add_handler('help')
 def qute_help(url: QUrl) -> _HandlerRet:
     """Handler for qute://help."""
@@ -405,6 +436,9 @@ def qute_help(url: QUrl) -> _HandlerRet:
         """)
         return 'text/plain', (preamble + asciidoc).encode('utf-8')
     else:
+        override = _help_theme_override()
+        if override:
+            data = data.replace("</head>", override + "</head>", 1)
         return 'text/html', data
 
 

@@ -120,6 +120,8 @@ class Environment(jinja2.Environment):
 
 def render(template: str, **kwargs: Any) -> str:
     """Render the given template and pass the given arguments to it."""
+    from qutebrowser.config import config
+    kwargs.setdefault('conf', config.val)
     return environment.get_template(template).render(**kwargs)
 
 
