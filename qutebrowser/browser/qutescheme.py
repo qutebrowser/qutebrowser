@@ -360,6 +360,8 @@ def _asciidoc_fallback_path(html_path: str) -> str | None:
 
 def _help_theme_override() -> str:
     """Build a <style> block theming qute://help pages via colors.builtin.*."""
+    if config.val is None:
+        return ""
     bg = config.val.colors.builtin.bg
     fg = config.val.colors.builtin.fg
     alt_bg = config.val.colors.builtin.alt_bg

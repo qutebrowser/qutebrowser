@@ -9,6 +9,7 @@ vim: ft=html fileencoding=utf-8 sts=4 sw=4 et:
         <title>{{ title }}</title>
         <style type="text/css">
             :root {
+                {% if conf is defined %}
                 {% if conf.colors.builtin.bg %}--qute-bg: {{ conf.colors.builtin.bg }};{% endif %}
                 {% if conf.colors.builtin.fg %}--qute-fg: {{ conf.colors.builtin.fg }};{% endif %}
                 {% if conf.colors.builtin.alt_bg %}--qute-alt-bg: {{ conf.colors.builtin.alt_bg }};{% endif %}
@@ -20,6 +21,7 @@ vim: ft=html fileencoding=utf-8 sts=4 sw=4 et:
                 {% if conf.colors.builtin.link.fg %}--qute-link-fg: {{ conf.colors.builtin.link.fg }};{% endif %}
                 {% if conf.colors.builtin.accent.bg %}--qute-accent-bg: {{ conf.colors.builtin.accent.bg }};{% endif %}
                 {% if conf.colors.builtin.accent.fg %}--qute-accent-fg: {{ conf.colors.builtin.accent.fg }};{% endif %}
+                {% endif %}
             }
             body {
                 background: var(--qute-bg, white);
