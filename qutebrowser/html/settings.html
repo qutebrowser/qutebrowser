@@ -18,7 +18,11 @@ table {
 }
 
 tbody tr:nth-child(odd) {
-    background: #eaf4fb;
+    background: var(--qute-alt-bg, #eaf4fb);
+}
+
+tbody tr:nth-child(odd) .setting {
+    color: var(--qute-alt-fg, black);
 }
 
 pre {
@@ -28,11 +32,11 @@ pre {
 th {
     padding: 10px;
     border-radius: 5px;
-    background: #a6dfff;
+    background: var(--qute-accent-bg, #a6dfff);
     text-align: left;
     font-weight: normal;
     font-size: 1.5rem;
-    color: #084c88;
+    color: var(--qute-accent-fg, #084c88);
 }
 
 td {
@@ -49,9 +53,14 @@ input {
     width: 98%;
     box-sizing: border-box;
     border-radius: 4px;
-    border: 1px solid #01cdd0;
+    border: 1px solid var(--qute-border, #01cdd0);
     font-size: 0.9rem;
     font-family: DejaVu, serif;
+}
+
+input[type="text"] {
+    background-color: var(--qute-button-bg, white);
+    color: var(--qute-fg, black);
 }
 
 input:focus {
@@ -65,6 +74,7 @@ input[type="radio"] {
     width: min-content;
     margin: 0;
     border: none;
+    background-color: transparent;
     cursor: pointer;
 }
 
@@ -73,13 +83,13 @@ label {
     margin-bottom: 2px;
     padding: 5px 10px;
     border-radius: 5px;
-    background-color: #dddddd;
-    color: #666666;
+    background-color: var(--qute-button-bg, #dddddd);
+    color: var(--qute-secondary-fg, #666666);
 }
 
 input[type="radio"]:checked + label {
-    background-color: #a6dfff;
-    color: #084c88;
+    background-color: var(--qute-accent-bg, #a6dfff);
+    color: var(--qute-accent-fg, #084c88);
 }
 
 .radio-button {
@@ -111,9 +121,14 @@ input[type="radio"]:checked + label {
 
 .option-description {
     margin: .5ex 0;
-    color: #635d5dcf;
+    color: var(--qute-secondary-fg, #635d5dcf);
     font-size: 80%;
     font-style: italic;
+}
+
+tbody tr:nth-child(odd) .option-description,
+tbody tr:nth-child(odd) summary .short-description {
+    color: var(--qute-secondary-alt-fg, #635d5dcf);
 }
 
 .option-description p {
@@ -135,14 +150,14 @@ details[open] .details {
 summary {
     margin: .5ex 0;
     width: fit-content;
-    color: #1887c5;
+    color: var(--qute-link-fg, #1887c5);
     outline: none;
     font-size: 105%;
     cursor: pointer;
 }
 
 summary .short-description {
-    color: #635d5dcf;
+    color: var(--qute-secondary-fg, #635d5dcf);
 }
 
 summary::selection {
