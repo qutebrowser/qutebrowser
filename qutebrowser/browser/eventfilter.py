@@ -5,8 +5,8 @@
 """Event handling for a browser tab."""
 
 from qutebrowser.qt import machinery
-from qutebrowser.qt.core import QObject, QEvent, Qt, QTimer
-from qutebrowser.qt.gui import QKeyEvent
+from qutebrowser.qt.core import QCoreApplication, QObject, QEvent, Qt, QTimer
+from qutebrowser.qt.gui import QInputMethodQueryEvent, QKeyEvent
 from qutebrowser.qt.widgets import QWidget
 
 from qutebrowser.config import config
@@ -98,16 +98,39 @@ class TabEventFilter(QObject):
                                       done when the mouse is released.
     """
 
-    def __init__(self, tab, *, parent=None):
+    def __init__(self, tab, mode_manager, *, parent=None):
         super().__init__(parent)
         self._tab = tab
+        self._mode_manager = mode_manager
         self._handlers = {
             QEvent.Type.MouseButtonPress: self._handle_mouse_press,
             QEvent.Type.MouseButtonRelease: self._handle_mouse_release,
             QEvent.Type.Wheel: self._handle_wheel,
         }
+        if mode_manager.manage_web_ime:
+            self._handlers[QEvent.Type.InputMethodQuery] = self._handle_input_method_query
         self._ignore_wheel_event = False
         self._check_insertmode_on_release = False
+
+    def _handle_input_method_query(self, event):
+        """Keep the IME from consuming normal-mode bindings in a focused editor."""
+        enabled = Qt.InputMethodQuery.ImEnabled
+        if not event.queries() & enabled:
+            return False
+        if self._mode_manager.mode != usertypes.KeyMode.normal:
+            return False
+
+        # Qt can query the cursor, surrounding text, etc. in the same event.
+        remaining = event.queries() & ~enabled
+        if remaining:
+            query = QInputMethodQueryEvent(remaining)
+            QCoreApplication.sendEvent(self._tab.private_api.event_target(), query)
+            for flag in Qt.InputMethodQuery:
+                if remaining & flag:
+                    event.setValue(flag, query.value(flag))
+        event.setValue(enabled, False)
+        event.accept()
+        return True
 
     def _handle_mouse_press(self, e):
         """Handle pressing of a mouse button.
@@ -169,7 +192,7 @@ class TabEventFilter(QObject):
             return True
 
         # Don't allow scrolling while hinting
-        mode = modeman.instance(self._tab.win_id).mode
+        mode = self._mode_manager.mode
         if mode == usertypes.KeyMode.hint:
             return True
 
