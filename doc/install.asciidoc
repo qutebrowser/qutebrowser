@@ -198,6 +198,12 @@ $ nix-env -i qutebrowser
 On openSUSE
 -----------
 
+qutebrowser is available in the official repositories of openSUSE Tumbleweed:
+
+----
+# zypper install qutebrowser
+----
+
 There are prebuilt RPMs available at https://software.opensuse.org/download.html?project=network&package=qutebrowser[OBS].
 
 On Slackware
