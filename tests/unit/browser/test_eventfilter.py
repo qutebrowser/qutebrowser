@@ -15,7 +15,7 @@ from qutebrowser.utils.usertypes import KeyMode
 @pytest.mark.parametrize("mode", [mode for mode in KeyMode if mode != KeyMode.register])
 def test_web_input_method_query(qtbot, mode):
     editor = QLineEdit("existing text")
-    qtbot.addWidget(editor)
+    qtbot.add_widget(editor)
     tab = SimpleNamespace(private_api=SimpleNamespace(event_target=lambda: editor))
     manager = SimpleNamespace(mode=mode, manage_web_ime=True)
     event_filter = TabEventFilter(tab, manager, parent=editor)
