@@ -245,6 +245,27 @@ def test_rl_unix_word_rubout(lineedit, text, deleted, rest, method, args):
                        text, deleted, rest)
 
 
+@pytest.mark.parametrize('text', ['', 'abc', '/tmp/download/'])
+@pytest.mark.parametrize('method, args', [
+    (readlinecommands.rl_unix_word_rubout, []),
+    (readlinecommands.rl_unix_filename_rubout, []),
+    (readlinecommands.rl_filename_rubout, []),
+    (readlinecommands.rl_rubout, [' ']),
+    (readlinecommands.rl_rubout, [' /']),
+])
+def test_rubout_at_start(lineedit, text, method, args):
+    """Rubout at the start preserves both the text and the deletion buffer."""
+    lineedit.set_aug_text('|' + text)
+    readlinecommands.bridge._deleted[lineedit] = 'saved'
+
+    method(*args)
+
+    assert lineedit.aug_text() == '|' + text
+    assert readlinecommands.bridge._deleted[lineedit] == 'saved'
+    readlinecommands.rl_yank()
+    assert lineedit.aug_text() == 'saved|' + text
+
+
 @pytest.mark.parametrize('text, deleted, rest', [
     ('test delete|foobar', 'delete', 'test |foobar'),
     ('test delete |foobar', 'delete ', 'test |foobar'),
