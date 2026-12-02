@@ -113,11 +113,11 @@ class TabEventFilter(QObject):
         self._check_insertmode_on_release = False
 
     def _handle_input_method_query(self, event):
-        """Keep the IME from consuming normal-mode bindings in a focused editor."""
+        """Let the web editor compose text only in modes intended for page input."""
         enabled = Qt.InputMethodQuery.ImEnabled
         if not event.queries() & enabled:
             return False
-        if self._mode_manager.mode != usertypes.KeyMode.normal:
+        if self._mode_manager.mode in modeman.INPUT_MODES:
             return False
 
         # Qt can query the cursor, surrounding text, etc. in the same event.
@@ -125,8 +125,11 @@ class TabEventFilter(QObject):
         if remaining:
             query = QInputMethodQueryEvent(remaining)
             QCoreApplication.sendEvent(self._tab.private_api.event_target(), query)
-            for flag in Qt.InputMethodQuery:
-                if remaining & flag:
+            mask = qtutils.extract_enum_val(remaining)
+            for index in range(mask.bit_length()):
+                bit = 1 << index
+                if mask & bit:
+                    flag = Qt.InputMethodQuery(bit)
                     event.setValue(flag, query.value(flag))
         event.setValue(enabled, False)
         event.accept()

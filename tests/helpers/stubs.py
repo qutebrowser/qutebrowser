@@ -25,6 +25,7 @@ from qutebrowser.qt.widgets import QCommonStyle, QLineEdit, QWidget, QTabBar
 from qutebrowser.browser import browsertab, downloads
 from qutebrowser.utils import usertypes
 from qutebrowser.commands import runners
+from qutebrowser.keyinput import modeman
 
 
 class FakeNetworkCache(QAbstractNetworkCache):
@@ -246,7 +247,8 @@ class FakeWebTab(browsertab.AbstractTab):
                  scroll_pos_perc=(0, 0),
                  load_status=usertypes.LoadStatus.success,
                  progress=0, can_go_back=None, can_go_forward=None):
-        super().__init__(win_id=0, mode_manager=None, private=False)
+        mode_manager = modeman.instance(0)
+        super().__init__(win_id=0, mode_manager=mode_manager, private=False)
         self._load_status = load_status
         self._title = title
         self._url = url
@@ -255,7 +257,7 @@ class FakeWebTab(browsertab.AbstractTab):
                                          can_go_forward=can_go_forward)
         self.scroller = FakeWebTabScroller(self, scroll_pos_perc)
         self.audio = FakeWebTabAudio(self)
-        self.private_api = FakeWebTabPrivate(tab=self, mode_manager=None)
+        self.private_api = FakeWebTabPrivate(tab=self, mode_manager=mode_manager)
         wrapped = QWidget()
         self._layout.wrap(self, wrapped)
 

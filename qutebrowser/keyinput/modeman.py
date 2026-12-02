@@ -390,7 +390,9 @@ class ModeManager(QObject):
         # The web editor can keep focus while the mode changes. Invalidate
         # Qt's cached IME state even when there is no focus-change event.
         if self.manage_web_ime:
-            QGuiApplication.inputMethod().update(Qt.InputMethodQuery.ImEnabled)
+            input_method = QGuiApplication.inputMethod()
+            if input_method is not None:
+                input_method.update(Qt.InputMethodQuery.ImEnabled)
 
     @cmdutils.register(instance='mode-manager', scope='window')
     def mode_enter(self, mode: str) -> None:
