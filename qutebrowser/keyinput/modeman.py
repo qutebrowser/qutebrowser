@@ -11,7 +11,7 @@ from collections.abc import Mapping, MutableMapping, Callable
 
 from qutebrowser.qt import machinery
 from qutebrowser.qt.core import pyqtSlot, pyqtSignal, Qt, QObject, QEvent
-from qutebrowser.qt.gui import QKeyEvent, QKeySequence
+from qutebrowser.qt.gui import QGuiApplication, QKeyEvent, QKeySequence
 
 from qutebrowser.commands import runners
 from qutebrowser.keyinput import modeparsers, basekeyparser
@@ -253,6 +253,7 @@ class ModeManager(QObject):
         self.parsers: ParserDictType = {}
         self._prev_mode = usertypes.KeyMode.normal
         self.mode = usertypes.KeyMode.normal
+        self.manage_web_ime = machinery.IS_QT6 and objects.qapp is not None and qtutils.is_wayland()
         self._releaseevents_to_pass: set[KeyEvent] = set()
         # Set after __init__
         self.hintmanager = cast(hints.HintManager, None)
@@ -383,6 +384,15 @@ class ModeManager(QObject):
 
         self.mode = mode
         self.entered.emit(mode, self._win_id)
+        self._update_input_method()
+
+    def _update_input_method(self) -> None:
+        # The web editor can keep focus while the mode changes. Invalidate
+        # Qt's cached IME state even when there is no focus-change event.
+        if self.manage_web_ime:
+            input_method = QGuiApplication.inputMethod()
+            if input_method is not None:
+                input_method.update(Qt.InputMethodQuery.ImEnabled)
 
     @cmdutils.register(instance='mode-manager', scope='window')
     def mode_enter(self, mode: str) -> None:
@@ -433,6 +443,7 @@ class ModeManager(QObject):
         self.clear_keychain()
         self.mode = usertypes.KeyMode.normal
         self.left.emit(mode, self.mode, self._win_id)
+        self._update_input_method()
         if mode in PROMPT_MODES:
             self.enter(self._prev_mode,
                        reason='restore mode before {}'.format(mode.name))
