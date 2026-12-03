@@ -1282,7 +1282,7 @@ class _WebEngineWebAuth(QObject):
             log.webview.debug("Webauth not started")
         elif state == QWebEngineWebAuthUxRequest.WebAuthUxState.SelectAccount:
             self._ux_account_selection()
-        if state == QWebEngineWebAuthUxRequest.WebAuthUxState.CollectPin:
+        elif state == QWebEngineWebAuthUxRequest.WebAuthUxState.CollectPin:
             self._ux_pin_request()
         elif state == QWebEngineWebAuthUxRequest.WebAuthUxState.FinishTokenCollection:
             self._ux_finish_token_collection()
