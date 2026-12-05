@@ -389,11 +389,11 @@ def test_failing_to_start(qtbot, proc, caplog, message_mock, monkeypatch, is_fla
 
     with caplog.at_level(logging.ERROR, 'message'):
         with qtbot.wait_signal(proc.error, timeout=5000):
-            proc.start('this_does_not_exist_either', [])
+            proc.start('This_Does_Not_Exist_Either', [])
 
     expected_msg = (
-        "Testprocess 'this_does_not_exist_either' failed to start:"
-        " 'this_does_not_exist_either' doesn't exist or isn't executable"
+        "Testprocess 'This_Does_Not_Exist_Either' failed to start:"
+        " 'This_Does_Not_Exist_Either' doesn't exist or isn't executable"
     )
     if is_flatpak:
         expected_msg += " inside the Flatpak container"

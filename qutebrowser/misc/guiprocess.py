@@ -276,10 +276,13 @@ class GUIProcess(QObject):
             return
 
         what = f"{self.what} {self.cmd!r}"
+        # Only capitalize self.what: str.capitalize() lowercases the rest, which
+        # would mangle a case-sensitive command name.
+        what_cap = f"{self.what.capitalize()} {self.cmd!r}"
         error_descriptions = {
-            QProcess.ProcessError.FailedToStart: f"{what.capitalize()} failed to start",
-            QProcess.ProcessError.Crashed: f"{what.capitalize()} crashed",
-            QProcess.ProcessError.Timedout: f"{what.capitalize()} timed out",
+            QProcess.ProcessError.FailedToStart: f"{what_cap} failed to start",
+            QProcess.ProcessError.Crashed: f"{what_cap} crashed",
+            QProcess.ProcessError.Timedout: f"{what_cap} timed out",
             QProcess.ProcessError.WriteError: f"Write error for {what}",
             QProcess.ProcessError.ReadError: f"Read error for {what}",
         }
