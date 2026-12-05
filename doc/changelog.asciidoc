@@ -28,6 +28,8 @@ Fixed
 ~~~~~
 
 - Recent PDF.js versions now work properly again (#8966)
+- Error messages for a process that failed to start, crashed or timed out no
+  longer lowercase the command name. (#9042)
 
 [[v3.7.0]]
 v3.7.0 (2026-04-03)
