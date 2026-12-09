@@ -2772,6 +2772,7 @@ Valid values:
  * +ua-google+
  * +ua-googledocs+
  * +ua-gnome-gitlab+
+ * +ua-qt-docs+
  * +js-whatsapp-web+
  * +js-discord+
  * +js-string-replaceall+

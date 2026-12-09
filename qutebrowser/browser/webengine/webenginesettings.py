@@ -550,7 +550,8 @@ def _init_site_specific_quirks():
     firefox_ua = "Mozilla/5.0 ({os_info}; rv:149.0) Gecko/20100101 Firefox/149.0"
 
     # Needed for gitlab.gnome.org which blocks old Chromium versions outright,
-    # except when QtWebEngine/... is in the UA.
+    # except when QtWebEngine/... is in the UA. doc.qt.io also allows QtWebEngine
+    # based browsers by looking for QtWebEngine/... and returns a 403 without it.
     #
     # We could further modify the UA to just "qutebrowser" or something so we don't get
     # Anubis at all, but it looks like their Anubis triggers to more than just
@@ -584,6 +585,8 @@ def _init_site_specific_quirks():
         # https://github.com/qutebrowser/qutebrowser/issues/5182
         ("ua-google", "https://accounts.google.com/*", firefox_ua),
         ("ua-gnome-gitlab", "https://gitlab.gnome.org/*", not_mozilla_ua),
+        # https://github.com/qutebrowser/qutebrowser/issues/9070
+        ("ua-qt-docs", "https://doc.qt.io/*", not_mozilla_ua),
     ]
 
     for name, pattern, ua in user_agents:

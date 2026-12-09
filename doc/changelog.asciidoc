@@ -28,6 +28,8 @@ Fixed
 ~~~~~
 
 - Recent PDF.js versions now work properly again (#8966)
+- Added site-specific quirk for doc.qt.io, which returns 403 Forbidden unless
+  `QtWebEngine/...` is in the User-Agent (#9070).
 
 [[v3.7.0]]
 v3.7.0 (2026-04-03)
