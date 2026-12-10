@@ -1572,6 +1572,37 @@ Feature: Tab management
                 - url: http://localhost:*/data/numbers/2.txt
             """
 
+    @xfail_norun  # Needs qutewm
+    Scenario: Take a tab from another window with count
+        Given I have a fresh instance
+        When I open data/numbers/1.txt
+        And I open data/numbers/2.txt in a new window
+        And I run :tab-take with count 1
+        Then the session should look like:
+            """
+            windows:
+            - tabs:
+              - history:
+                - url: about:blank
+            - tabs:
+              - history:
+                - url: http://localhost:*/data/numbers/2.txt
+              - history:
+                - url: http://localhost:*/data/numbers/1.txt
+            """
+
+    Scenario: Take a tab without index or count
+        Given I have a fresh instance
+        When I open data/numbers/1.txt
+        And I run :tab-take
+        Then the error "Neither index nor count given!" should be shown
+
+    Scenario: Take a tab from a window ID that does not exist via count
+        Given I have a fresh instance
+        When I open data/numbers/1.txt
+        And I run :tab-take with count 99
+        Then the error "There's no window with id 98!" should be shown
+
     # :tab-give
 
     @xfail_norun  # Needs qutewm

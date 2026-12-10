@@ -431,19 +431,44 @@ class CommandDispatcher:
     @cmdutils.register(instance='command-dispatcher', scope='window',
                        maxsplit=0)
     @cmdutils.argument('index', completion=miscmodels.other_tabs)
-    def tab_take(self, index, keep=False):
+    @cmdutils.argument('count', value=cmdutils.Value.count)
+    def tab_take(self, index: str | None = None, keep: bool = False,
+                 count: int | None = None) -> None:
         """Take a tab from another window.
 
         Args:
             index: The [win_id/]index of the tab to take. Or a substring
                    in which case the closest match will be taken.
             keep: If given, keep the old tab around.
+            count: The window ID (starting at 1 for win_id=0) to take the
+                   current tab from, or overrides win_id if index is given.
         """
         if config.val.tabs.tabs_are_windows:
             raise cmdutils.CommandError("Can't take tabs when using "
                                         "windows as tabs")
 
-        tabbed_browser, tab = self._resolve_tab_index(index)
+        if count is None and index is None:
+            raise cmdutils.CommandError("Neither index nor count given!")
+
+        if count is not None:
+            win_id = count - 1
+            if win_id not in objreg.window_registry:
+                raise cmdutils.CommandError(
+                    f"There's no window with id {win_id}!")
+            tabbed_browser = objreg.get('tabbed-browser', scope='window',
+                                        window=win_id)
+            if index is None:
+                tab = tabbed_browser.widget.currentWidget()
+                if tab is None:
+                    raise cmdutils.CommandError(
+                        f"There's no tab in window {win_id}!")
+            else:
+                tab_part = index.split('/', 1)[-1]
+                tabbed_browser, tab = self._resolve_tab_index(
+                    f"{win_id}/{tab_part}")
+        else:
+            assert index is not None
+            tabbed_browser, tab = self._resolve_tab_index(index)
 
         if tabbed_browser is self._tabbed_browser:
             raise cmdutils.CommandError("Can't take a tab from the same "
