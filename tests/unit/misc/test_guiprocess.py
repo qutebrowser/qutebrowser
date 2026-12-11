@@ -411,6 +411,29 @@ def test_failing_to_start(qtbot, proc, caplog, message_mock, monkeypatch, is_fla
         proc.outcome.was_successful()
 
 
+def test_failing_to_start_preserves_command_case(fake_proc, message_mock,
+                                                caplog, monkeypatch):
+    """The quoted command path keeps its case in the error message.
+
+    str.capitalize() lowercased the rest of the string, so a mixed-case
+    executable path was displayed in all lowercase even though the path
+    itself is case-sensitive.
+    """
+    fake_proc.cmd = 'MixedCaseCommand'
+    fake_proc.resolved_cmd = '/some/resolved/command'
+    monkeypatch.setattr(version, 'is_flatpak', lambda: False)
+    monkeypatch.setattr(fake_proc._proc, 'errorString', lambda: 'boom')
+
+    with caplog.at_level(logging.ERROR, 'message'):
+        fake_proc._on_error(QProcess.ProcessError.FailedToStart)
+
+    msg = message_mock.getmsg(usertypes.MessageLevel.error)
+    expected = (
+        "Testprocess 'MixedCaseCommand' failed to start: boom"
+    )
+    assert msg.text == expected
+
+
 def test_exit_unsuccessful(qtbot, proc, message_mock, py_proc, caplog):
     with caplog.at_level(logging.ERROR):
         with qtbot.wait_signal(proc.finished, timeout=10000):
