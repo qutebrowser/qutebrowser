@@ -1149,7 +1149,7 @@ class QtColor(BaseType):
             components = self._color_components(kind)
             int_vals = [self._parse_value(component, val)
                         for (component, _, _), val in zip(components, vals)]
-            for (component, minimum, maximum), parsed in zip(components, int_vals):
+            for (_component, minimum, maximum), parsed in zip(components, int_vals):
                 if not minimum <= parsed <= maximum:
                     raise configexc.ValidationError(
                         value, "must be a valid color")
