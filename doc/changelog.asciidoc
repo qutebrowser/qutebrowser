@@ -19,6 +19,12 @@ breaking changes (such as renamed commands) can happen in minor releases.
 v3.8.0 (unreleased)
 -------------------
 
+Added
+~~~~~
+
+- New `content.fullscreen.show_tabs` setting to respect `tabs.show` during
+  windowed content fullscreen (#9060).
+
 Removed
 ~~~~~~~
 
