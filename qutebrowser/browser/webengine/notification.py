@@ -360,11 +360,15 @@ class NotificationBridgePresenter(QObject):
         self._focus_first_matching_tab(notification)
 
     def _focus_first_matching_tab(self, notification: "QWebEngineNotification") -> None:
+        from qutebrowser.mainwindow import mainwindow
+
         for win_id in objreg.window_registry:
             tabbedbrowser = objreg.get("tabbed-browser", window=win_id, scope="window")
             for idx, tab in enumerate(tabbedbrowser.widgets()):
                 if tab.url().matches(notification.origin(), QUrl.UrlFormattingOption.RemovePath):
                     tabbedbrowser.widget.setCurrentIndex(idx)
+                    window = objreg.get("main-window", window=win_id, scope="window")
+                    mainwindow.raise_window(window)
                     return
         log.misc.debug(f"No matching tab found for {notification.origin()}")
 
