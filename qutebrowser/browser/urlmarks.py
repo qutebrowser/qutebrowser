@@ -185,6 +185,8 @@ class QuickmarkManager(UrlMarkManager):
         if name in self.marks:
             message.confirm_async(
                 title="Override existing quickmark?",
+                text="The existing quickmark points to<br/><b>{}</b>".format(
+                    html.escape(self.marks[name])),
                 yes_action=set_mark, default=True, url=url)
         else:
             set_mark()

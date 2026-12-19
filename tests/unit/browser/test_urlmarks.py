@@ -130,3 +130,44 @@ def test_reload(bm_file, fake_save_manager, qtbot):
     assert list(bm.marks.items()) == [
         ('http://example.org', 'Example Site'),
     ]
+
+
+@pytest.fixture
+def qm_file(config_tmpdir):
+    qm_file = config_tmpdir / 'quickmarks'
+    qm_file.write('nine http://example.com/old?a=1&b=2\n')
+    return qm_file
+
+
+def test_quickmark_add_override_shows_existing_url(qm_file, fake_save_manager,
+                                                  monkeypatch):
+    """The override prompt should show the URL currently saved (#7622)."""
+    qm = urlmarks.QuickmarkManager()
+    confirm = unittest.mock.Mock()
+    monkeypatch.setattr(urlmarks.message, 'confirm_async', confirm)
+
+    qm.quickmark_add('http://example.com/new', 'nine')
+
+    # The mark must not be replaced before the user confirms.
+    assert qm.marks['nine'] == 'http://example.com/old?a=1&b=2'
+    confirm.assert_called_once()
+    kwargs = confirm.call_args.kwargs
+    assert kwargs['title'] == 'Override existing quickmark?'
+    # The current URL is shown, escaped for the prompt's rich text.
+    assert 'http://example.com/old?a=1&amp;b=2' in kwargs['text']
+    assert '&b=2' not in kwargs['text']
+
+    kwargs['yes_action']()
+    assert qm.marks['nine'] == 'http://example.com/new'
+
+
+def test_quickmark_add_new_name_skips_prompt(qm_file, fake_save_manager,
+                                             monkeypatch):
+    qm = urlmarks.QuickmarkManager()
+    confirm = unittest.mock.Mock()
+    monkeypatch.setattr(urlmarks.message, 'confirm_async', confirm)
+
+    qm.quickmark_add('http://example.com/new', 'ten')
+
+    confirm.assert_not_called()
+    assert qm.marks['ten'] == 'http://example.com/new'
