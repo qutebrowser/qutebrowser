@@ -206,12 +206,15 @@ class WorkspaceBar(QWidget):
                 widget.deleteLater()
 
     def _style_colors(self) -> tuple[str, str, str, str, str]:
-        bar_bg = str(config.val.colors.tabs.bar.bg)
-        sel_bg = str(config.val.colors.tabs.selected.odd.bg)
-        sel_fg = str(config.val.colors.tabs.selected.odd.fg)
-        idle_fg = str(config.val.colors.tabs.odd.fg)
-        accent = str(config.val.colors.tabs.indicator.start)
-        return bar_bg, sel_bg, sel_fg, idle_fg, accent
+        try:
+            bar_bg = str(config.val.colors.tabs.bar.bg)
+            sel_bg = str(config.val.colors.tabs.selected.odd.bg)
+            sel_fg = str(config.val.colors.tabs.selected.odd.fg)
+            idle_fg = str(config.val.colors.tabs.odd.fg)
+            accent = str(config.val.colors.tabs.indicator.start)
+            return bar_bg, sel_bg, sel_fg, idle_fg, accent
+        except (AttributeError, KeyError):
+            return '#11111b', '#313244', '#cdd6f4', '#a6adc8', '#cba6f7'
 
     def set_workspaces(self, workspaces: list[str], active: str,
                        icons: dict[str, str] | None = None) -> None:

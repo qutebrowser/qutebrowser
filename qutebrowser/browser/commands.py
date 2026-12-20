@@ -867,10 +867,10 @@ class CommandDispatcher:
         Args:
             count: How many tabs to switch back.
         """
+        cur = self._current_index()
         visible = self._tabbed_browser.widget.visible_tab_indices()
         if not visible:
             return
-        cur = self._current_index()
         pos = visible.index(cur) if cur in visible else 0
         newpos = pos - count
         if newpos >= 0:
@@ -888,10 +888,10 @@ class CommandDispatcher:
         Args:
             count: How many tabs to switch forward.
         """
+        cur = self._current_index()
         visible = self._tabbed_browser.widget.visible_tab_indices()
         if not visible:
             return
-        cur = self._current_index()
         pos = visible.index(cur) if cur in visible else 0
         newpos = pos + count
         if newpos < len(visible):

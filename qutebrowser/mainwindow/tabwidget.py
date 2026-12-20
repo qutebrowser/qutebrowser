@@ -271,12 +271,15 @@ class TabWidget(QTabWidget):
         self.update_workspace_visibility()
         self.update_tab_titles()
 
+    def _workspace_of(self, tab: browsertab.AbstractTab) -> str:
+        return getattr(tab.data, 'workspace', None) or 'Main'
+
     def visible_tab_indices(self) -> list[int]:
         """Return indices of tabs belonging to the active workspace."""
         indices: list[int] = []
         for idx in range(self.count()):
             tab = self._tab_by_idx(idx)
-            if tab is not None and (tab.data.workspace or 'Main') == self.active_workspace:
+            if tab is not None and self._workspace_of(tab) == self.active_workspace:
                 indices.append(idx)
         return indices
 
@@ -287,7 +290,7 @@ class TabWidget(QTabWidget):
             tab = self._tab_by_idx(idx)
             if tab is None:
                 continue
-            ws_name = tab.data.workspace or 'Main'
+            ws_name = self._workspace_of(tab)
             if ws_name not in self.workspaces:
                 self.workspaces.append(ws_name)
             bar.setTabVisible(idx, ws_name == self.active_workspace)
@@ -645,7 +648,7 @@ class TabBar(QTabBar):
         else:
             self.show()
             if isinstance(parent, TabWidget):
-                parent.workspace_bar().show()
+                parent.workspace_bar().setVisible(ws_count > 1)
 
     def set_tab_data(self, idx, key, value):
         """Set tab data as a dictionary."""
