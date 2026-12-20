@@ -14,6 +14,7 @@ from qutebrowser.qt.widgets import (
     QHBoxLayout,
     QInputDialog,
     QLabel,
+    QLayoutItem,
     QPushButton,
     QSizePolicy,
     QVBoxLayout,
@@ -197,7 +198,7 @@ class WorkspaceBar(QWidget):
 
     def _clear_buttons(self) -> None:
         while self._layout.count():
-            item = self._layout.takeAt(0)
+            item: QLayoutItem | None = self._layout.takeAt(0)
             if item is None:
                 continue
             widget = item.widget()
