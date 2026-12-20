@@ -846,7 +846,7 @@ window._qutebrowser.caret = (function() {
             }
         `;
         const node = document.createElement("style");
-        node.innerHTML = style;
+        node.textContent = style;
         document.body.appendChild(node);
     };
 
