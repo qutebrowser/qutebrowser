@@ -53,11 +53,14 @@ class TabWidget(QTabWidget):
         bar.new_tab_requested.connect(self._on_new_tab_requested)
         self.workspaces: list[str] = ['Main']
         self.active_workspace: str = 'Main'
+        self.workspace_icons: dict[str, str] = {}
         self._workspace_bar = ws_mod.WorkspaceBar(self)
         self._workspace_bar.workspace_clicked.connect(self.set_active_workspace)
-        self._workspace_bar.new_workspace_requested.connect(self.add_workspace)
+        self._workspace_bar.new_workspace_requested.connect(
+            lambda name, icon: self.add_workspace(name, switch=True, icon=icon))
         self.setCornerWidget(self._workspace_bar, Qt.Corner.TopRightCorner)
-        self._workspace_bar.set_workspaces(self.workspaces, self.active_workspace)
+        self._workspace_bar.set_workspaces(
+            self.workspaces, self.active_workspace, self.workspace_icons)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setDocumentMode(True)
         self.setUsesScrollButtons(True)
@@ -284,16 +287,41 @@ class TabWidget(QTabWidget):
             if ws_name not in self.workspaces:
                 self.workspaces.append(ws_name)
             bar.setTabVisible(idx, ws_name == self.active_workspace)
-        self._workspace_bar.set_workspaces(self.workspaces, self.active_workspace)
+        self._workspace_bar.set_workspaces(
+            self.workspaces, self.active_workspace, self.workspace_icons)
         bar.maybe_hide()
 
-    def add_workspace(self, name: str, switch: bool = True) -> bool:
+    def set_workspace_icon(self, icon: str, name: str | None = None) -> bool:
+        """Set the icon/emoji for a workspace (defaults to active workspace)."""
+        target = (name or self.active_workspace).strip()
+        if not target or target not in self.workspaces:
+            return False
+        if icon.strip():
+            self.workspace_icons[target] = icon.strip()
+        else:
+            self.workspace_icons.pop(target, None)
+        self.update_workspace_visibility()
+        return True
+
+    def pick_workspace_icon(self, name: str | None = None) -> bool:
+        """Open the HJKL icon/emoji picker dialog for a workspace."""
+        target = (name or self.active_workspace).strip()
+        if target not in self.workspaces:
+            return False
+        picker = ws_mod.WorkspaceIconPicker(f'Icon for "{target}"', self)
+        if picker.exec() == picker.DialogCode.Accepted and picker.selected_icon:
+            return self.set_workspace_icon(picker.selected_icon, target)
+        return False
+
+    def add_workspace(self, name: str, switch: bool = True, icon: str = '') -> bool:
         """Create a new workspace (if missing) and optionally switch to it."""
         clean = name.strip()
         if not clean:
             return False
         if clean not in self.workspaces:
             self.workspaces.append(clean)
+        if icon.strip():
+            self.workspace_icons[clean] = icon.strip()
         if switch:
             self.set_active_workspace(clean)
         else:
@@ -338,6 +366,8 @@ class TabWidget(QTabWidget):
                 tab.data.workspace = new
         if self.active_workspace == old:
             self.active_workspace = new
+        if old in self.workspace_icons:
+            self.workspace_icons[new] = self.workspace_icons.pop(old)
         self.update_workspace_visibility()
         return True
 
@@ -347,6 +377,7 @@ class TabWidget(QTabWidget):
         if target not in self.workspaces or len(self.workspaces) <= 1:
             return False
         self.workspaces.remove(target)
+        self.workspace_icons.pop(target, None)
         fallback = self.workspaces[0]
         for i in range(self.count()):
             tab = self._tab_by_idx(i)

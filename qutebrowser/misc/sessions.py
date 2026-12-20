@@ -285,6 +285,7 @@ class SessionManager(QObject):
             win_data['geometry'] = bytes(main_window.saveGeometry())
             win_data['workspaces'] = list(tabbed_browser.widget.workspaces)
             win_data['active_workspace'] = tabbed_browser.widget.active_workspace
+            win_data['workspace_icons'] = dict(tabbed_browser.widget.workspace_icons)
             win_data['tabs'] = []
             if tabbed_browser.is_private:
                 win_data['private'] = True
@@ -471,6 +472,11 @@ class SessionManager(QObject):
             tabbed_browser.widget.workspaces = [str(w) for w in win['workspaces'] if str(w).strip()] or ['Main']
         if 'active_workspace' in win and win['active_workspace'] in tabbed_browser.widget.workspaces:
             tabbed_browser.widget.active_workspace = str(win['active_workspace'])
+        if 'workspace_icons' in win and isinstance(win['workspace_icons'], dict):
+            tabbed_browser.widget.workspace_icons = {
+                str(k): str(v) for k, v in win['workspace_icons'].items()
+                if str(k) in tabbed_browser.widget.workspaces and str(v).strip()
+            }
         tab_to_focus = None
         for i, tab in enumerate(win['tabs']):
             new_tab = tabbed_browser.tabopen(background=False)

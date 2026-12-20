@@ -942,6 +942,15 @@ class CommandDispatcher:
                 self._current_index(), name, follow=follow):
             raise cmdutils.CommandError(f"Cannot move tab to workspace: {name}")
 
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_icon(self, icon: str = '', name: str = ''):
+        """Set a workspace icon/emoji, or open the HJKL picker if omitted."""
+        if icon:
+            if not self._tabbed_browser.widget.set_workspace_icon(icon, name or None):
+                raise cmdutils.CommandError("Unknown workspace.")
+        else:
+            self._tabbed_browser.widget.pick_workspace_icon(name or None)
+
     def _resolve_tab_index(self, index):
         """Resolve a tab index to the tabbedbrowser and tab.
 
