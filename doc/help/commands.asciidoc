@@ -139,6 +139,14 @@ possible to run or bind multiple commands by separating them with `;;`.
 |<<version,version>>|Show version information.
 |<<view-source,view-source>>|Show the source of the current page in a new tab.
 |<<window-only,window-only>>|Close all windows except for the current one.
+|<<workspace-delete,workspace-delete>>|Delete a workspace (defaults to the active one).
+|<<workspace-icon,workspace-icon>>|Set a workspace icon/emoji, or open the HJKL picker if omitted.
+|<<workspace-move-tab,workspace-move-tab>>|Move the current tab to another workspace.
+|<<workspace-new,workspace-new>>|Create a new workspace and switch to it.
+|<<workspace-next,workspace-next>>|Switch to the next workspace.
+|<<workspace-prev,workspace-prev>>|Switch to the previous workspace.
+|<<workspace-rename,workspace-rename>>|Rename the active workspace.
+|<<workspace-switch,workspace-switch>>|Switch to an existing workspace.
 |<<yank,yank>>|Yank (copy) something to the clipboard or primary selection.
 |<<zoom,zoom>>|Set the zoom level for the current tab.
 |<<zoom-in,zoom-in>>|Increase the zoom level for the current tab.
@@ -1618,6 +1626,72 @@ Show the source of the current page in a new tab.
 [[window-only]]
 === window-only
 Close all windows except for the current one.
+
+[[workspace-delete]]
+=== workspace-delete
+Syntax: +:workspace-delete ['name']+
+
+Delete a workspace (defaults to the active one).
+
+==== positional arguments
+* +'name'+: The name of the workspace to delete.
+
+[[workspace-icon]]
+=== workspace-icon
+Syntax: +:workspace-icon ['icon'] ['name']+
+
+Set a workspace icon/emoji, or open the HJKL picker if omitted.
+
+==== positional arguments
+* +'icon'+: The icon or emoji to display for the workspace.
+* +'name'+: The workspace to update (defaults to the active one).
+
+[[workspace-move-tab]]
+=== workspace-move-tab
+Syntax: +:workspace-move-tab [*--follow*] 'name'+
+
+Move the current tab to another workspace.
+
+==== positional arguments
+* +'name'+: The destination workspace name.
+
+==== optional arguments
+* +*-f*+, +*--follow*+: Also switch to the destination workspace.
+
+[[workspace-new]]
+=== workspace-new
+Syntax: +:workspace-new 'name'+
+
+Create a new workspace and switch to it.
+
+==== positional arguments
+* +'name'+: The name of the new workspace.
+
+[[workspace-next]]
+=== workspace-next
+Switch to the next workspace.
+
+[[workspace-prev]]
+=== workspace-prev
+Switch to the previous workspace.
+
+[[workspace-rename]]
+=== workspace-rename
+Syntax: +:workspace-rename 'name'+
+
+Rename the active workspace.
+
+==== positional arguments
+* +'name'+: The new name for the active workspace.
+
+[[workspace-switch]]
+=== workspace-switch
+Syntax: +:workspace-switch 'name'+
+
+Switch to an existing workspace.
+
+==== positional arguments
+* +'name'+: The name of the workspace to switch to.
 
 [[yank]]
 === yank

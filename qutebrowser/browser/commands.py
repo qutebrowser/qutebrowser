@@ -902,51 +902,79 @@ class CommandDispatcher:
             log.webview.debug("Last tab")
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_new(self, name: str):
-        """Create a new workspace and switch to it."""
+    def workspace_new(self, name: str) -> None:
+        """Create a new workspace and switch to it.
+
+        Args:
+            name: The name of the new workspace.
+        """
         if not self._tabbed_browser.widget.add_workspace(name, switch=True):
             raise cmdutils.CommandError("Invalid workspace name.")
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_switch(self, name: str):
-        """Switch to an existing workspace."""
+    def workspace_switch(self, name: str) -> None:
+        """Switch to an existing workspace.
+
+        Args:
+            name: The name of the workspace to switch to.
+        """
         if not self._tabbed_browser.widget.set_active_workspace(name):
             raise cmdutils.CommandError(f"Unknown workspace: {name}")
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_next(self):
+    def workspace_next(self) -> None:
         """Switch to the next workspace."""
         self._tabbed_browser.widget.cycle_workspace(1)
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_prev(self):
+    def workspace_prev(self) -> None:
         """Switch to the previous workspace."""
         self._tabbed_browser.widget.cycle_workspace(-1)
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_rename(self, name: str):
-        """Rename the active workspace."""
+    def workspace_rename(self, name: str) -> None:
+        """Rename the active workspace.
+
+        Args:
+            name: The new name for the active workspace.
+        """
         if not self._tabbed_browser.widget.rename_workspace(name):
             raise cmdutils.CommandError(f"Cannot rename workspace to: {name}")
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_delete(self, name: str = ''):
-        """Delete a workspace (defaults to the active one)."""
+    def workspace_delete(self, name: str = '') -> None:
+        """Delete a workspace (defaults to the active one).
+
+        Args:
+            name: The name of the workspace to delete.
+        """
         if not self._tabbed_browser.widget.delete_workspace(name or None):
-            raise cmdutils.CommandError("Cannot delete the last workspace or unknown workspace.")
+            raise cmdutils.CommandError(
+                "Cannot delete the last workspace or unknown workspace.")
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_move_tab(self, name: str, follow: bool = False):
-        """Move the current tab to another workspace."""
+    def workspace_move_tab(self, name: str, follow: bool = False) -> None:
+        """Move the current tab to another workspace.
+
+        Args:
+            name: The destination workspace name.
+            follow: Also switch to the destination workspace.
+        """
         if not self._tabbed_browser.widget.move_tab_to_workspace(
                 self._current_index(), name, follow=follow):
             raise cmdutils.CommandError(f"Cannot move tab to workspace: {name}")
 
     @cmdutils.register(instance='command-dispatcher', scope='window')
-    def workspace_icon(self, icon: str = '', name: str = ''):
-        """Set a workspace icon/emoji, or open the HJKL picker if omitted."""
+    def workspace_icon(self, icon: str = '', name: str = '') -> None:
+        """Set a workspace icon/emoji, or open the HJKL picker if omitted.
+
+        Args:
+            icon: The icon or emoji to display for the workspace.
+            name: The workspace to update (defaults to the active one).
+        """
         if icon:
-            if not self._tabbed_browser.widget.set_workspace_icon(icon, name or None):
+            if not self._tabbed_browser.widget.set_workspace_icon(
+                    icon, name or None):
                 raise cmdutils.CommandError("Unknown workspace.")
         else:
             self._tabbed_browser.widget.pick_workspace_icon(name or None)

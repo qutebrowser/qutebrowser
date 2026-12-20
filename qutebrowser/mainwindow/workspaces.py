@@ -142,7 +142,10 @@ class WorkspaceIconPicker(QDialog):
                     f'}}'
                 )
 
-    def keyPressEvent(self, event: QKeyEvent) -> None:  # type: ignore[override]
+    def keyPressEvent(self, event: QKeyEvent | None) -> None:
+        """Handle HJKL, arrow, Enter, and Escape navigation."""
+        if event is None:
+            return
         key = event.key()
         count = len(self._buttons)
         if key in (Qt.Key.Key_L, Qt.Key.Key_Right):
@@ -195,6 +198,8 @@ class WorkspaceBar(QWidget):
     def _clear_buttons(self) -> None:
         while self._layout.count():
             item = self._layout.takeAt(0)
+            if item is None:
+                continue
             widget = item.widget()
             if widget is not None:
                 widget.deleteLater()

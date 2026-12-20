@@ -84,6 +84,10 @@ class TabWidget(QTabWidget):
         tabbar.setSelectionBehaviorOnRemove(selection_behavior)
         tabbar.refresh()
 
+    def workspace_bar(self) -> ws_mod.WorkspaceBar:
+        """Get the WorkspaceBar for this TabWidget."""
+        return self._workspace_bar
+
     def tab_bar(self) -> "TabBar":
         """Get the TabBar for this TabWidget."""
         bar = self.tabBar()
@@ -636,12 +640,12 @@ class TabBar(QTabBar):
                 (show == 'multiple' and self.count() == 1 and ws_count <= 1) or
                 (tab and tab.data.fullscreen)):
             self.hide()
-            if parent is not None and hasattr(parent, '_workspace_bar'):
-                parent._workspace_bar.hide()
+            if isinstance(parent, TabWidget):
+                parent.workspace_bar().hide()
         else:
             self.show()
-            if parent is not None and hasattr(parent, '_workspace_bar'):
-                parent._workspace_bar.show()
+            if isinstance(parent, TabWidget):
+                parent.workspace_bar().show()
 
     def set_tab_data(self, idx, key, value):
         """Set tab data as a dictionary."""
