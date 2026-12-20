@@ -106,8 +106,9 @@ The following userscripts can be found on their own repositories.
   More powerfully manage single window sessions
 - [qutebrowser-url-mutator](https://codeberg.org/mister_monster/qutebrowser-url-mutator):
   automatically mutates input URLs based on configurable rules
-- [qute-translate-popup](https://github.com/JohnBardoe/qute-translate-popup):
-  selected text translation, with a qute popup!
+- [qute-translate-popup](https://codeberg.org/Frestein/qute-translate-popup):
+  translate pages or selected text via Google Translate, LibreTranslate,
+  or Mozhi with a customizable popup.
   
 [Zotero]: https://www.zotero.org/
 [Pocket]: https://getpocket.com/
