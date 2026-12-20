@@ -138,7 +138,7 @@ class TestWorkspaces:
         assert workspaces.default_icon_for('Gaming', {}) == '🎮'
         assert workspaces.default_icon_for('Notes', {}) == 'N'
 
-    def test_session_roundtrip_and_legacy_default(self, monkeypatch):
+    def test_session_roundtrip_and_legacy_default(self):
         """Session save/restore preserves workspace metadata and defaults old tabs."""
         from qutebrowser.misc import sessions
 
@@ -153,10 +153,13 @@ class TestWorkspaces:
         fake_item.url.return_value.toEncoded.return_value = b'https://example.com/'
         fake_item.originalUrl.return_value = fake_item.url.return_value
         fake_item.title.return_value = 'Example'
+        fake_tab.history = Mock()
+        fake_tab.history.current_idx.return_value = 0
         fake_item.userData.return_value = None
         fake_item.lastVisited.return_value.toString.return_value = '2026-01-01T00:00:00'
-        fake_tab.history = [fake_item]
-        fake_tab.history.current_idx = lambda: 0
+        fake_tab.scroller.pos_px.return_value.x.return_value = 0
+        fake_tab.scroller.pos_px.return_value.y.return_value = 0
+        fake_tab.zoom.factor.return_value = 1.0
 
         item_data = mgr._save_tab_item(fake_tab, 0, fake_item)
         assert item_data['workspace'] == 'Work'
