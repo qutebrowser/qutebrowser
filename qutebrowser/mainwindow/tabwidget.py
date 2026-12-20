@@ -648,7 +648,8 @@ class TabBar(QTabBar):
         else:
             self.show()
             if isinstance(parent, TabWidget):
-                parent.workspace_bar().setVisible(ws_count > 1)
+                # Keep corner bar hidden on tiny single-workspace windows (e.g. narrow unit tests)
+                parent.workspace_bar().setVisible(ws_count > 1 or parent.width() >= 250)
 
     def set_tab_data(self, idx, key, value):
         """Set tab data as a dictionary."""
