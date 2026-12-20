@@ -127,6 +127,7 @@ class TabData:
     open_target: usertypes.ClickTarget = usertypes.ClickTarget.normal
     override_target: usertypes.ClickTarget | None = None
     pinned: bool = False
+    workspace: str = 'Main'
     fullscreen: bool = False
     netrc_used: bool = False
     input_mode: usertypes.KeyMode = usertypes.KeyMode.normal

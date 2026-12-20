@@ -647,6 +647,7 @@ class TabbedBrowser(QWidget):
         tab = browsertab.create(win_id=self._win_id,
                                 private=self.is_private,
                                 parent=self.widget)
+        tab.data.workspace = self.widget.active_workspace
         self._connect_tab_signals(tab)
 
         if idx is None:

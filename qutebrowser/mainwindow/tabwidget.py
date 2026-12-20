@@ -20,6 +20,7 @@ from qutebrowser.utils import qtutils, objreg, utils, usertypes, log
 from qutebrowser.config import config, stylesheet
 from qutebrowser.misc import objects, debugcachestats
 from qutebrowser.browser import browsertab
+from qutebrowser.mainwindow import workspaces as ws_mod
 
 
 class TabWidget(QTabWidget):
@@ -50,6 +51,13 @@ class TabWidget(QTabWidget):
             QTimer.singleShot, 0, self.update_tab_titles))
         bar.currentChanged.connect(self._on_current_changed)
         bar.new_tab_requested.connect(self._on_new_tab_requested)
+        self.workspaces: list[str] = ['Main']
+        self.active_workspace: str = 'Main'
+        self._workspace_bar = ws_mod.WorkspaceBar(self)
+        self._workspace_bar.workspace_clicked.connect(self.set_active_workspace)
+        self._workspace_bar.new_workspace_requested.connect(self.add_workspace)
+        self.setCornerWidget(self._workspace_bar, Qt.Corner.TopRightCorner)
+        self._workspace_bar.set_workspaces(self.workspaces, self.active_workspace)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setDocumentMode(True)
         self.setUsesScrollButtons(True)
@@ -247,12 +255,126 @@ class TabWidget(QTabWidget):
     def tabInserted(self, idx):
         """Update titles when a tab was inserted."""
         super().tabInserted(idx)
+        self.update_workspace_visibility()
         self.update_tab_titles()
 
     def tabRemoved(self, idx):
         """Update titles when a tab was removed."""
         super().tabRemoved(idx)
+        self.update_workspace_visibility()
         self.update_tab_titles()
+
+    def visible_tab_indices(self) -> list[int]:
+        """Return indices of tabs belonging to the active workspace."""
+        indices: list[int] = []
+        for idx in range(self.count()):
+            tab = self._tab_by_idx(idx)
+            if tab is not None and (tab.data.workspace or 'Main') == self.active_workspace:
+                indices.append(idx)
+        return indices
+
+    def update_workspace_visibility(self) -> None:
+        """Show only tabs in the active workspace and refresh corner pills."""
+        bar = self.tab_bar()
+        for idx in range(self.count()):
+            tab = self._tab_by_idx(idx)
+            if tab is None:
+                continue
+            ws_name = tab.data.workspace or 'Main'
+            if ws_name not in self.workspaces:
+                self.workspaces.append(ws_name)
+            bar.setTabVisible(idx, ws_name == self.active_workspace)
+        self._workspace_bar.set_workspaces(self.workspaces, self.active_workspace)
+        bar.maybe_hide()
+
+    def add_workspace(self, name: str, switch: bool = True) -> bool:
+        """Create a new workspace (if missing) and optionally switch to it."""
+        clean = name.strip()
+        if not clean:
+            return False
+        if clean not in self.workspaces:
+            self.workspaces.append(clean)
+        if switch:
+            self.set_active_workspace(clean)
+        else:
+            self.update_workspace_visibility()
+        return True
+
+    def set_active_workspace(self, name: str) -> bool:
+        """Switch the active workspace in this window."""
+        clean = name.strip()
+        if clean not in self.workspaces:
+            return False
+        self.active_workspace = clean
+        self.update_workspace_visibility()
+        visible = self.visible_tab_indices()
+        if visible:
+            if self.currentIndex() not in visible:
+                self.setCurrentIndex(visible[0])
+        else:
+            self.new_tab_requested.emit(config.val.url.default_page, False, False)
+        return True
+
+    def cycle_workspace(self, step: int) -> str:
+        """Switch to the next/previous workspace (wrapping around)."""
+        if len(self.workspaces) <= 1:
+            return self.active_workspace
+        cur = self.workspaces.index(self.active_workspace) if self.active_workspace in self.workspaces else 0
+        nxt = self.workspaces[(cur + step) % len(self.workspaces)]
+        self.set_active_workspace(nxt)
+        return nxt
+
+    def rename_workspace(self, new_name: str, old_name: str | None = None) -> bool:
+        """Rename a workspace and update all its tabs."""
+        old = (old_name or self.active_workspace).strip()
+        new = new_name.strip()
+        if not old or not new or old not in self.workspaces or new in self.workspaces:
+            return False
+        idx = self.workspaces.index(old)
+        self.workspaces[idx] = new
+        for i in range(self.count()):
+            tab = self._tab_by_idx(i)
+            if tab is not None and (tab.data.workspace or 'Main') == old:
+                tab.data.workspace = new
+        if self.active_workspace == old:
+            self.active_workspace = new
+        self.update_workspace_visibility()
+        return True
+
+    def delete_workspace(self, name: str | None = None) -> bool:
+        """Delete a workspace, moving its tabs into the first remaining one."""
+        target = (name or self.active_workspace).strip()
+        if target not in self.workspaces or len(self.workspaces) <= 1:
+            return False
+        self.workspaces.remove(target)
+        fallback = self.workspaces[0]
+        for i in range(self.count()):
+            tab = self._tab_by_idx(i)
+            if tab is not None and (tab.data.workspace or 'Main') == target:
+                tab.data.workspace = fallback
+        if self.active_workspace == target:
+            self.set_active_workspace(fallback)
+        else:
+            self.update_workspace_visibility()
+        return True
+
+    def move_tab_to_workspace(self, idx: int, name: str, follow: bool = False) -> bool:
+        """Move tab at idx to the named workspace (creating it if needed)."""
+        clean = name.strip()
+        tab = self._tab_by_idx(idx)
+        if not clean or tab is None:
+            return False
+        if clean not in self.workspaces:
+            self.workspaces.append(clean)
+        tab.data.workspace = clean
+        if follow:
+            self.set_active_workspace(clean)
+        else:
+            self.update_workspace_visibility()
+            visible = self.visible_tab_indices()
+            if visible and self.currentIndex() not in visible:
+                self.setCurrentIndex(visible[0])
+        return True
 
     def addTab(self, page, icon_or_text, text_or_empty=None):
         """Override addTab to use our own text setting logic.
@@ -477,12 +599,18 @@ class TabBar(QTabBar):
         """Hide the tab bar if needed."""
         show = config.val.tabs.show
         tab = self._current_tab()
+        parent = self.parentWidget()
+        ws_count = len(getattr(parent, 'workspaces', ['Main']))
         if (show in ['never', 'switching'] or
-                (show == 'multiple' and self.count() == 1) or
+                (show == 'multiple' and self.count() == 1 and ws_count <= 1) or
                 (tab and tab.data.fullscreen)):
             self.hide()
+            if parent is not None and hasattr(parent, '_workspace_bar'):
+                parent._workspace_bar.hide()
         else:
             self.show()
+            if parent is not None and hasattr(parent, '_workspace_bar'):
+                parent._workspace_bar.show()
 
     def set_tab_data(self, idx, key, value):
         """Set tab data as a dictionary."""

@@ -867,11 +867,16 @@ class CommandDispatcher:
         Args:
             count: How many tabs to switch back.
         """
-        newidx = self._current_index() - count
-        if newidx >= 0:
-            self._set_current_index(newidx)
+        visible = self._tabbed_browser.widget.visible_tab_indices()
+        if not visible:
+            return
+        cur = self._current_index()
+        pos = visible.index(cur) if cur in visible else 0
+        newpos = pos - count
+        if newpos >= 0:
+            self._set_current_index(visible[newpos])
         elif config.val.tabs.wrap:
-            self._set_current_index(newidx % self._count())
+            self._set_current_index(visible[newpos % len(visible)])
         else:
             log.webview.debug("First tab")
 
@@ -883,13 +888,59 @@ class CommandDispatcher:
         Args:
             count: How many tabs to switch forward.
         """
-        newidx = self._current_index() + count
-        if newidx < self._count():
-            self._set_current_index(newidx)
+        visible = self._tabbed_browser.widget.visible_tab_indices()
+        if not visible:
+            return
+        cur = self._current_index()
+        pos = visible.index(cur) if cur in visible else 0
+        newpos = pos + count
+        if newpos < len(visible):
+            self._set_current_index(visible[newpos])
         elif config.val.tabs.wrap:
-            self._set_current_index(newidx % self._count())
+            self._set_current_index(visible[newpos % len(visible)])
         else:
             log.webview.debug("Last tab")
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_new(self, name: str):
+        """Create a new workspace and switch to it."""
+        if not self._tabbed_browser.widget.add_workspace(name, switch=True):
+            raise cmdutils.CommandError("Invalid workspace name.")
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_switch(self, name: str):
+        """Switch to an existing workspace."""
+        if not self._tabbed_browser.widget.set_active_workspace(name):
+            raise cmdutils.CommandError(f"Unknown workspace: {name}")
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_next(self):
+        """Switch to the next workspace."""
+        self._tabbed_browser.widget.cycle_workspace(1)
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_prev(self):
+        """Switch to the previous workspace."""
+        self._tabbed_browser.widget.cycle_workspace(-1)
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_rename(self, name: str):
+        """Rename the active workspace."""
+        if not self._tabbed_browser.widget.rename_workspace(name):
+            raise cmdutils.CommandError(f"Cannot rename workspace to: {name}")
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_delete(self, name: str = ''):
+        """Delete a workspace (defaults to the active one)."""
+        if not self._tabbed_browser.widget.delete_workspace(name or None):
+            raise cmdutils.CommandError("Cannot delete the last workspace or unknown workspace.")
+
+    @cmdutils.register(instance='command-dispatcher', scope='window')
+    def workspace_move_tab(self, name: str, follow: bool = False):
+        """Move the current tab to another workspace."""
+        if not self._tabbed_browser.widget.move_tab_to_workspace(
+                self._current_index(), name, follow=follow):
+            raise cmdutils.CommandError(f"Cannot move tab to workspace: {name}")
 
     def _resolve_tab_index(self, index):
         """Resolve a tab index to the tabbedbrowser and tab.

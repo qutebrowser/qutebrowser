@@ -220,6 +220,7 @@ class SessionManager(QObject):
                 data['scroll-pos'] = {'x': pos.x(), 'y': pos.y()}
 
         data['pinned'] = tab.data.pinned
+        data['workspace'] = tab.data.workspace or 'Main'
 
         return data
 
@@ -282,6 +283,8 @@ class SessionManager(QObject):
             if getattr(active_window, 'win_id', None) == win_id:
                 win_data['active'] = True
             win_data['geometry'] = bytes(main_window.saveGeometry())
+            win_data['workspaces'] = list(tabbed_browser.widget.workspaces)
+            win_data['active_workspace'] = tabbed_browser.widget.active_workspace
             win_data['tabs'] = []
             if tabbed_browser.is_private:
                 win_data['private'] = True
@@ -411,6 +414,8 @@ class SessionManager(QObject):
 
             if 'pinned' in histentry:
                 new_tab.data.pinned = histentry['pinned']
+            if 'workspace' in histentry and histentry['workspace']:
+                new_tab.data.workspace = str(histentry['workspace'])
 
             if (config.val.session.lazy_restore and
                     histentry.get('active', False) and
@@ -462,6 +467,10 @@ class SessionManager(QObject):
                                        private=win.get('private', None))
         tabbed_browser = objreg.get('tabbed-browser', scope='window',
                                     window=window.win_id)
+        if 'workspaces' in win and isinstance(win['workspaces'], list) and win['workspaces']:
+            tabbed_browser.widget.workspaces = [str(w) for w in win['workspaces'] if str(w).strip()] or ['Main']
+        if 'active_workspace' in win and win['active_workspace'] in tabbed_browser.widget.workspaces:
+            tabbed_browser.widget.active_workspace = str(win['active_workspace'])
         tab_to_focus = None
         for i, tab in enumerate(win['tabs']):
             new_tab = tabbed_browser.tabopen(background=False)
@@ -470,6 +479,7 @@ class SessionManager(QObject):
                 tab_to_focus = i
             if new_tab.data.pinned:
                 new_tab.set_pinned(True)
+        tabbed_browser.widget.update_workspace_visibility()
         if tab_to_focus is not None:
             tabbed_browser.widget.setCurrentIndex(tab_to_focus)
 
