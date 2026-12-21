@@ -177,6 +177,20 @@ class RequestInterceptor(QWebEngineUrlRequestInterceptor):
                 info.block(True)
                 return
 
+        config_url = first_party if first_party.isValid() else None
+        if resource_type.name in config.instance.get(
+            'content.blocked_request_types', url=config_url
+        ):
+            log.network.debug(
+                "Blocking {} request to {} (first-party {})".format(
+                    resource_type.name,
+                    url.toDisplayString(),
+                    first_party.toDisplayString(),
+                )
+            )
+            info.block(True)
+            return
+
         # FIXME:qtwebengine only block ads for NavigationTypeOther?
         request = WebEngineRequest(
             first_party_url=first_party,
