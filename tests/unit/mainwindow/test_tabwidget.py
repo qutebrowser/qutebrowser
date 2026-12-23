@@ -10,6 +10,7 @@ import functools
 import pytest
 from unittest.mock import Mock
 
+from qutebrowser.qt.core import Qt
 from qutebrowser.qt.gui import QIcon, QPixmap
 from qutebrowser.mainwindow import tabwidget
 from qutebrowser.utils import usertypes
@@ -41,6 +42,25 @@ class TestTabWidget:
 
         with qtbot.wait_exposed(widget):
             widget.show()
+
+    @pytest.mark.parametrize('key, modifiers', [
+        (Qt.Key.Key_Tab, Qt.KeyboardModifier.ControlModifier),
+        (Qt.Key.Key_Backtab, (Qt.KeyboardModifier.ControlModifier |
+                              Qt.KeyboardModifier.ShiftModifier)),
+    ])
+    def test_no_builtin_tab_switching(self, widget, qtbot, fake_web_tab,
+                                      key, modifiers):
+        """Make sure Qt doesn't switch tabs on its own.
+
+        Regression test for #9085.
+        """
+        for _ in range(3):
+            widget.addTab(fake_web_tab(), 'foo')
+        widget.setCurrentIndex(2)
+
+        qtbot.keyClick(widget, key, modifiers)
+
+        assert widget.currentIndex() == 2
 
     # Sizing tests
 
