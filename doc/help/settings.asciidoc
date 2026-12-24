@@ -314,6 +314,7 @@
 |<<search.wrap_messages,search.wrap_messages>>|Display messages when advancing through text matches at the top and bottom of the page, e.g. `Search hit TOP`.
 |<<session.default_name,session.default_name>>|Name of the session to save by default.
 |<<session.lazy_restore,session.lazy_restore>>|Load a restored tab as soon as it takes focus.
+|<<session.restore_on_crash,session.restore_on_crash>>|Automatically restore the crash recovery session after an unexpected exit. This can also occur when the display server closes before qutebrowser.
 |<<spellcheck.languages,spellcheck.languages>>|Languages to use for spell checking.
 |<<statusbar.padding,statusbar.padding>>|Padding (in pixels) for the statusbar.
 |<<statusbar.position,statusbar.position>>|Position of the status bar.
@@ -393,7 +394,8 @@ Default: +pass:[15000]+
 [[auto_save.session]]
 === auto_save.session
 Always restore open sites when qutebrowser is reopened.
-Without this option set, `:wq` (`:quit --save`) needs to be used to save open tabs (and restore them), while quitting qutebrowser in any other way will not save/restore the session.
+Without this option set, `:wq` (`:quit --save`) needs to be used to save open tabs (and restore them), while quitting qutebrowser in any other way will not save/restore the session on a clean exit.
+Recovery after an unexpected exit is controlled by `session.restore_on_crash`.
 By default, this will save to the session which was last loaded. This behavior can be customized via the `session.default_name` setting.
 
 Type: <<types,Bool>>
@@ -4132,6 +4134,14 @@ Load a restored tab as soon as it takes focus.
 Type: <<types,Bool>>
 
 Default: +pass:[false]+
+
+[[session.restore_on_crash]]
+=== session.restore_on_crash
+Automatically restore the crash recovery session after an unexpected exit. This can also occur when the display server closes before qutebrowser.
+
+Type: <<types,Bool>>
+
+Default: +pass:[true]+
 
 [[spellcheck.languages]]
 === spellcheck.languages
