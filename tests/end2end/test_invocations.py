@@ -284,6 +284,42 @@ def test_loading_empty_session(tmp_path, request, quteproc_new):
     quteproc_new.wait_for_quit()
 
 
+@pytest.mark.parametrize('restore_on_crash, saved_via, expected', [
+    (True, None, '_autosave'),
+    (False, None, None),
+    (False, 'argument', 'saved'),
+    (False, 'state', 'saved'),
+])
+def test_restore_on_crash(short_tmpdir, request, quteproc_new,
+                          restore_on_crash, saved_via, expected):
+    session_dir = short_tmpdir / 'data' / 'sessions'
+    session_dir.ensure(dir=True)
+    for name in ('_autosave', 'saved'):
+        (session_dir / f'{name}.yml').write('windows: []\n')
+
+    args = _base_args(request.config) + [
+        '--basedir', str(short_tmpdir), '--loglevel', 'debug',
+    ]
+    if not restore_on_crash:
+        args += ['-s', 'session.restore_on_crash', 'false']
+    if saved_via == 'argument':
+        args += ['--restore', 'saved']
+    elif saved_via == 'state':
+        (short_tmpdir / 'data' / 'state').write('[general]\nsession = saved\n')
+    quteproc_new.start(args)
+    quteproc_new.wait_for(message='Init finished after *')
+
+    loaded = [
+        line.message.split()[2] for line in quteproc_new.captured_log
+        if isinstance(line, quteprocess.LogLine) and
+        line.category == 'sessions' and line.message.startswith('Loading session ')
+    ]
+    assert loaded == ([] if expected is None else [expected])
+
+    quteproc_new.send_cmd(':quit')
+    quteproc_new.wait_for_quit()
+
+
 def test_qute_settings_persistence(short_tmpdir, request, quteproc_new):
     """Make sure settings from qute://settings are persistent."""
     args = _base_args(request.config) + ['--basedir', str(short_tmpdir)]
