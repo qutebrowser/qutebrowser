@@ -453,7 +453,7 @@ class TestHandleConnection:
         with qtbot.wait_signal(ipc_server.got_args) as blocker:
             ipc_server.handle_connection()
 
-        assert blocker.args == [['foo'], 'tab', '']
+        assert blocker.args == [['foo'], 'tab', '', None]
         assert "We can read a line immediately." in caplog.messages
 
 
@@ -515,7 +515,7 @@ def test_invalid_data(qtbot, ipc_server, connected_socket, caplog, data, msg):
 def test_multiline(qtbot, ipc_server, connected_socket):
     spy = QSignalSpy(ipc_server.got_args)
 
-    data = ('{{"args": ["one"], "target_arg": "tab",'
+    data = ('{{"args": ["one"], "target_arg": "tab", "desktop_file_name": "foo.bar",'
             ' "protocol_version": {version}}}\n'
             '{{"args": ["two"], "target_arg": null,'
             ' "protocol_version": {version}}}\n'.format(
@@ -527,11 +527,18 @@ def test_multiline(qtbot, ipc_server, connected_socket):
             connected_socket.write(data.encode('utf-8'))
 
     assert len(spy) == 2
-    assert spy[0] == [['one'], 'tab', '']
-    assert spy[1] == [['two'], '', '']
+    assert spy[0] == [['one'], 'tab', '', 'foo.bar']
+    assert spy[1] == [['two'], '', '', None]
 
 
 class TestSendToRunningInstance:
+
+    def test_desktop_file_name(self, mocker):
+        socket = FakeSocket()
+        write = mocker.spy(socket, 'writeData')
+        assert ipc.send_to_running_instance(
+            'qute-test', [], 'window', desktop_file_name='toot.tutu', socket=socket)
+        assert json.loads(write.call_args.args[0])['desktop_file_name'] == 'toot.tutu'
 
     def test_no_server(self, caplog):
         sent = ipc.send_to_running_instance('qute-test', [], None)
@@ -560,7 +567,7 @@ class TestSendToRunningInstance:
 
         expected_cwd = str(tmp_path) if has_cwd else ''
 
-        assert blocker.args == [['foo'], '', expected_cwd]
+        assert blocker.args == [['foo'], '', expected_cwd, None]
 
         raw_expected = {'args': ['foo'], 'target_arg': None,
                         'version': qutebrowser.__version__,
@@ -632,6 +639,7 @@ class TestSendOrListen:
         basedir: str
         command: list[str]
         target: str | None
+        desktop_file_name: str | None = None
 
     @pytest.fixture
     def args(self):

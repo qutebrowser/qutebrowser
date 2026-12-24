@@ -81,8 +81,9 @@ def run(args):
     objects.qapp = app
     app.setOrganizationName("qutebrowser")
     app.setApplicationName("qutebrowser")
-    # Default DesktopFileName is org.qutebrowser.qutebrowser, set in `get_argparser()`
-    app.setDesktopFileName(args.desktop_file_name)
+    desktop_file_name = ("org.qutebrowser.qutebrowser"
+                         if args.desktop_file_name is None else args.desktop_file_name)
+    app.setDesktopFileName(desktop_file_name)
     app.setApplicationVersion(qutebrowser.__version__)
 
     if args.version:
@@ -109,8 +110,9 @@ def run(args):
 
     quitter.instance.shutting_down.connect(server.shutdown)
     server.got_args.connect(
-        lambda args, target_arg, cwd:
-        process_pos_args(args, cwd=cwd, via_ipc=True, target_arg=target_arg))
+        lambda args, target_arg, cwd, desktop_file_name:
+        process_pos_args(args, cwd=cwd, via_ipc=True, target_arg=target_arg,
+                         desktop_file_name=desktop_file_name))
 
     ret = qt_mainloop()
     return ret
@@ -214,7 +216,8 @@ def _process_args(args):
     log.init.debug("Init finished after {}s".format(delta.total_seconds()))
 
 
-def process_pos_args(args, via_ipc=False, cwd=None, target_arg=None):
+def process_pos_args(args, via_ipc=False, cwd=None, target_arg=None, *,
+                     desktop_file_name=None):
     """Process positional commandline args.
 
     URLs to open have no prefix, commands to execute begin with a colon.
@@ -226,6 +229,7 @@ def process_pos_args(args, via_ipc=False, cwd=None, target_arg=None):
         target_arg: Command line argument received by a running instance via
                     ipc. If the --target argument was not specified, target_arg
                     will be an empty string.
+        desktop_file_name: Desktop entry name for windows opened by this request.
     """
     new_window_target = ('private-window' if target_arg == 'private-window'
                          else 'window')
@@ -236,8 +240,9 @@ def process_pos_args(args, via_ipc=False, cwd=None, target_arg=None):
     window: mainwindow.MainWindow | None = None
 
     if via_ipc and (not args or args == ['']):
-        window = mainwindow.get_window(via_ipc=via_ipc, target=new_window_target)
-        _open_startpage(window)
+        window = mainwindow.get_window(via_ipc=via_ipc, target=new_window_target,
+                                       desktop_file_name=desktop_file_name)
+        _open_startpage(window, desktop_file_name=desktop_file_name)
         window.show()
         window.maybe_raise()
         return
@@ -256,7 +261,8 @@ def process_pos_args(args, via_ipc=False, cwd=None, target_arg=None):
             commandrunner.run_safely(cmd[1:])
         elif not cmd:
             log.init.debug("Empty argument")
-            window = mainwindow.get_window(via_ipc=via_ipc, target=new_window_target)
+            window = mainwindow.get_window(via_ipc=via_ipc, target=new_window_target,
+                                           desktop_file_name=desktop_file_name)
         else:
             if via_ipc and target_arg and target_arg != 'auto':
                 open_target = target_arg
@@ -270,10 +276,11 @@ def process_pos_args(args, via_ipc=False, cwd=None, target_arg=None):
                 message.error("Error in startup argument '{}': {}".format(
                     cmd, e))
             else:
-                window = open_url(url, target=open_target, via_ipc=via_ipc)
+                window = open_url(url, target=open_target, via_ipc=via_ipc,
+                                  desktop_file_name=desktop_file_name)
 
 
-def open_url(url, target=None, no_raise=False, via_ipc=True):
+def open_url(url, target=None, no_raise=False, via_ipc=True, *, desktop_file_name=None):
     """Open a URL in new window/tab.
 
     Args:
@@ -281,21 +288,25 @@ def open_url(url, target=None, no_raise=False, via_ipc=True):
         target: same as new_instance_open_target (used as a default).
         no_raise: suppress target window raising.
         via_ipc: Whether the arguments were transmitted over IPC.
+        desktop_file_name: Desktop entry name for a new window.
 
     Return:
         The MainWindow of a window that was used to open the URL.
     """
     target = target or config.val.new_instance_open_target
     background = target in {'tab-bg', 'tab-bg-silent'}
-    window = mainwindow.get_window(via_ipc=via_ipc, target=target, no_raise=no_raise)
+    window = mainwindow.get_window(via_ipc=via_ipc, target=target, no_raise=no_raise,
+                                   desktop_file_name=desktop_file_name)
     log.init.debug("About to open URL: {}".format(url.toDisplayString()))
-    window.tabbed_browser.tabopen(url, background=background, related=False)
+    window.tabbed_browser.tabopen(url, background=background, related=False,
+                                  desktop_file_name=desktop_file_name)
     window.show()
     window.maybe_raise()
     return window
 
 
-def _open_startpage(window: mainwindow.MainWindow | None = None) -> None:
+def _open_startpage(window: mainwindow.MainWindow | None = None, *,
+                    desktop_file_name: str | None = None) -> None:
     """Open startpage.
 
     The startpage is never opened if the given windows are not empty.
@@ -303,6 +314,7 @@ def _open_startpage(window: mainwindow.MainWindow | None = None) -> None:
     Args:
         window: If None, open startpage in all empty windows.
                 If set, open the startpage in the given window.
+        desktop_file_name: Desktop entry name if a start page opens in a new window.
     """
     if window is not None:
         windows: Iterable[mainwindow.MainWindow] = [window]
@@ -313,7 +325,7 @@ def _open_startpage(window: mainwindow.MainWindow | None = None) -> None:
         if cur_window.tabbed_browser.widget.count() == 0:
             log.init.debug("Opening start pages")
             for url in config.val.url.start_pages:
-                cur_window.tabbed_browser.tabopen(url)
+                cur_window.tabbed_browser.tabopen(url, desktop_file_name=desktop_file_name)
 
 
 def _open_special_pages(args):
