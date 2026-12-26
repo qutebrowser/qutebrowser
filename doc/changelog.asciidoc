@@ -28,6 +28,8 @@ Fixed
 ~~~~~
 
 - Recent PDF.js versions now work properly again (#8966)
+- Pressing `<Ctrl-Tab>` or `<Ctrl-Shift-Tab>` in insert mode no longer switches
+  tabs via Qt's built-in handling, bypassing qutebrowser's bindings (#9085)
 
 [[v3.7.0]]
 v3.7.0 (2026-04-03)

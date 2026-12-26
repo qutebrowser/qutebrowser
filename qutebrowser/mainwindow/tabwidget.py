@@ -73,6 +73,19 @@ class TabWidget(QTabWidget):
         tabbar.setSelectionBehaviorOnRemove(selection_behavior)
         tabbar.refresh()
 
+    def keyPressEvent(self, e):
+        """Override keyPressEvent to disable Qt's built-in tab switching.
+
+        QTabWidget switches to the next/previous tab on Ctrl-(Shift-)Tab. Key
+        presses which the web view doesn't handle (e.g. in insert mode) are
+        propagated to us, bypassing qutebrowser's key bindings.
+        """
+        if (e.key() in [Qt.Key.Key_Tab, Qt.Key.Key_Backtab] and
+                e.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            e.ignore()
+            return
+        super().keyPressEvent(e)
+
     def tab_bar(self) -> "TabBar":
         """Get the TabBar for this TabWidget."""
         bar = self.tabBar()
