@@ -130,6 +130,13 @@ session.lazy_restore:
   default: false
   desc: Load a restored tab as soon as it takes focus.
 
+session.restore_on_crash:
+  type: Bool
+  default: true
+  desc: >-
+    Automatically restore the crash recovery session after an unexpected exit.
+    This can also occur when the display server closes before qutebrowser.
+
 backend:
   type:
     name: String
@@ -454,7 +461,9 @@ auto_save.session:
 
     Without this option set, `:wq` (`:quit --save`) needs to be used to save
     open tabs (and restore them), while quitting qutebrowser in any other way
-    will not save/restore the session.
+    will not save/restore the session on a clean exit.
+
+    Recovery after an unexpected exit is controlled by `session.restore_on_crash`.
 
     By default, this will save to the session which was last loaded. This
     behavior can be customized via the `session.default_name` setting.

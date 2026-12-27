@@ -644,7 +644,8 @@ def load_default(name):
     Args:
         name: The name of the session to load, or None to read state file.
     """
-    if name is None and session_manager.exists('_autosave'):
+    if (name is None and config.val.session.restore_on_crash and
+            session_manager.exists('_autosave')):
         name = '_autosave'
     elif name is None:
         try:
