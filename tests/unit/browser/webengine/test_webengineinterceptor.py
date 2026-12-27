@@ -14,8 +14,9 @@ from qutebrowser.qt.core import QUrl, QByteArray
 from qutebrowser.qt.webenginecore import QWebEngineUrlRequestInfo
 
 from qutebrowser.browser.webengine import interceptor
+from qutebrowser.config import configdata
 from qutebrowser.extensions import interceptors
-from qutebrowser.utils import qtutils
+from qutebrowser.utils import qtutils, urlmatch
 from helpers import testutils
 
 
@@ -117,3 +118,81 @@ class TestRedirect:
             match=r"Redirect to invalid URL: PyQt\d\.QtCore\.QUrl\(''\) is not valid",
         ):
             we_request.redirect(url)
+
+
+def test_blocked_request_types_valid_values(config_stub):
+    valid_values = configdata.DATA["content.blocked_request_types"].typ.get_valid_values()
+    assert valid_values is not None
+    assert set(valid_values.values) == {rt.name for rt in interceptors.ResourceType}
+
+
+def _make_qt_info(
+    mocker: pytest_mock.MockerFixture,
+    *,
+    resource_type: QWebEngineUrlRequestInfo.ResourceType,
+    first_party: QUrl = QUrl("https://firstparty.example.org/"),
+    request_url: QUrl = QUrl("https://request.example.org/"),
+) -> QWebEngineUrlRequestInfo:
+    qt_info = mocker.Mock(spec=QWebEngineUrlRequestInfo)
+    qt_info.requestUrl.return_value = request_url
+    qt_info.firstPartyUrl.return_value = first_party
+    qt_info.resourceType.return_value = resource_type
+    return qt_info
+
+
+def test_blocked_request_types_global(mocker, config_stub, monkeypatch):
+    monkeypatch.setattr(interceptor.websettings, "user_agent", lambda _url: "TestUA")
+    request_interceptor = interceptor.RequestInterceptor()
+    config_stub.val.content.blocked_request_types = ["xhr"]
+
+    xhr_info = _make_qt_info(
+        mocker, resource_type=QWebEngineUrlRequestInfo.ResourceType.ResourceTypeXhr
+    )
+    request_interceptor.interceptRequest(xhr_info)
+    xhr_info.block.assert_called_once_with(True)
+
+    img_info = _make_qt_info(
+        mocker, resource_type=QWebEngineUrlRequestInfo.ResourceType.ResourceTypeImage
+    )
+    request_interceptor.interceptRequest(img_info)
+    img_info.block.assert_not_called()
+
+
+def test_blocked_request_types_per_url(mocker, config_stub, monkeypatch):
+    monkeypatch.setattr(interceptor.websettings, "user_agent", lambda _url: "TestUA")
+    request_interceptor = interceptor.RequestInterceptor()
+    config_stub.set_obj(
+        "content.blocked_request_types",
+        ["xhr"],
+        pattern=urlmatch.UrlPattern("*://firstparty.example.org/*"),
+    )
+
+    blocked_info = _make_qt_info(
+        mocker,
+        resource_type=QWebEngineUrlRequestInfo.ResourceType.ResourceTypeXhr,
+        first_party=QUrl("https://firstparty.example.org/page"),
+    )
+    request_interceptor.interceptRequest(blocked_info)
+    blocked_info.block.assert_called_once_with(True)
+
+    allowed_info = _make_qt_info(
+        mocker,
+        resource_type=QWebEngineUrlRequestInfo.ResourceType.ResourceTypeXhr,
+        first_party=QUrl("https://other.example.org/page"),
+    )
+    request_interceptor.interceptRequest(allowed_info)
+    allowed_info.block.assert_not_called()
+
+
+def test_blocked_request_types_invalid_first_party(mocker, config_stub, monkeypatch):
+    monkeypatch.setattr(interceptor.websettings, "user_agent", lambda _url: "TestUA")
+    request_interceptor = interceptor.RequestInterceptor()
+    config_stub.val.content.blocked_request_types = ["image"]
+
+    info = _make_qt_info(
+        mocker,
+        resource_type=QWebEngineUrlRequestInfo.ResourceType.ResourceTypeImage,
+        first_party=QUrl(),
+    )
+    request_interceptor.interceptRequest(info)
+    info.block.assert_called_once_with(True)

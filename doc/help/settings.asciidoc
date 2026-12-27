@@ -140,6 +140,7 @@
 |<<completion.web_history.max_items,completion.web_history.max_items>>|Number of URLs to show in the web history.
 |<<confirm_quit,confirm_quit>>|Require a confirmation before quitting the application.
 |<<content.autoplay,content.autoplay>>|Automatically start playing `<video>` elements.
+|<<content.blocked_request_types,content.blocked_request_types>>|List of request resource types to block.
 |<<content.blocking.adblock.lists,content.blocking.adblock.lists>>|List of URLs to ABP-style adblocking rulesets.
 |<<content.blocking.enabled,content.blocking.enabled>>|Enable the ad/host blocker
 |<<content.blocking.hosts.block_subdomains,content.blocking.hosts.block_subdomains>>|Block subdomains of blocked hosts.
@@ -1956,6 +1957,45 @@ This setting is only available with the QtWebEngine backend.
 Type: <<types,Bool>>
 
 Default: +pass:[true]+
+
+[[content.blocked_request_types]]
+=== content.blocked_request_types
+List of request resource types to block.
+For example, `["xhr"]` blocks XMLHttpRequest requests.
+
+This setting supports link:configuring{outfilesuffix}#patterns[URL patterns].
+
+This setting is only available with the QtWebEngine backend.
+
+Type: <<types,List of String>>
+
+Valid values:
+
+ * +main_frame+: Top level page.
+ * +sub_frame+: Frame or iframe.
+ * +stylesheet+: A CSS stylesheet.
+ * +script+: An external script.
+ * +image+: An image (JPG, GIF, PNG, and so on).
+ * +font_resource+: A font.
+ * +sub_resource+: An "other" subresource.
+ * +object+: An object (or embed) tag for a plugin, or a resource that a plugin requested.
+ * +media+: A media resource.
+ * +worker+: The main resource of a dedicated worker.
+ * +shared_worker+: The main resource of a shared worker.
+ * +prefetch+: An explicitly requested prefetch.
+ * +favicon+: A favicon.
+ * +xhr+: An XMLHttpRequest.
+ * +ping+: A ping request for `<a ping>`.
+ * +service_worker+: The main resource of a service worker.
+ * +csp_report+: A report of Content Security Policy (CSP) violations.
+ * +plugin_resource+: A resource requested by a plugin.
+ * +preload_main_frame+: A main-frame service worker navigation preload request.
+ * +preload_sub_frame+: A sub-frame service worker navigation preload request.
+ * +json+: A JSON module.
+ * +websocket+: A WebSocket connection.
+ * +unknown+: An unknown resource type.
+
+Default: empty
 
 [[content.blocking.adblock.lists]]
 === content.blocking.adblock.lists
