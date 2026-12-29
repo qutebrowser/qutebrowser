@@ -28,6 +28,8 @@ Fixed
 ~~~~~
 
 - Recent PDF.js versions now work properly again (#8966)
+- Backward word and filename deletion at the start of an input no longer
+  deletes the first character or clears the deletion buffer (#9040).
 
 [[v3.7.0]]
 v3.7.0 (2026-04-03)

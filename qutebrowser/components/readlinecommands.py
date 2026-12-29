@@ -88,6 +88,8 @@ class _ReadlineBridge:
         if widget is None:
             return
         cursor_position = widget.cursorPosition()
+        if cursor_position == 0:
+            return
         text = widget.text()
 
         target_position = cursor_position
