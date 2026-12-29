@@ -10,13 +10,13 @@ function toBottom() {
 
 {% block style %}
 body {
-    background-color: black;
-    color: white;
+    background-color: var(--qute-bg, black);
+    color: var(--qute-fg, white);
     font-size: 11px;
 }
 
 table {
-    border: 1px solid #222;
+    border: 1px solid var(--qute-border, #222);
     border-collapse: collapse;
 }
 
@@ -25,7 +25,7 @@ pre {
 }
 
 th, td {
-    border: 1px solid #222;
+    border: 1px solid var(--qute-border, #222);
     padding-left: 5px;
     padding-right: 5px;
 }

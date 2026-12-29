@@ -9,8 +9,8 @@
 body {
 	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 	-webkit-text-size-adjust: none;
-	color: #333333;
-	background-color: #EEEEEE;
+	color: var(--qute-fg, #333333);
+	background-color: var(--qute-bg, #EEEEEE);
 	font-size: 1.2em;
 }
 
@@ -18,15 +18,15 @@ body {
 	margin-left: 20px;
 	margin-right: 20px;
 	margin-top: 20px;
-	border: 1px solid #CCCCCC;
+	border: 1px solid var(--qute-border, #CCCCCC);
 	box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.20);
 	border-radius: 5px;
-	background-color: #FFFFFF;
+	background-color: var(--qute-alt-bg, #FFFFFF);
 	padding: 20px 20px;
 }
 
 #header {
-	border-bottom: 1px solid #CCC;
+	border-bottom: 1px solid var(--qute-border, #CCC);
 }
 
 .qutebrowser-broken {
@@ -36,7 +36,7 @@ body {
 
 td {
 	margin-top: 20px;
-	color: #555;
+	color: var(--qute-fg, #555);
 }
 
 h1 {
