@@ -607,6 +607,8 @@ class TabbedBrowser(QWidget):
             background: bool | None = None,
             related: bool = True,
             idx: int | None = None,
+            *,
+            desktop_file_name: str | None = None,
     ) -> browsertab.AbstractTab:
         """Open a new tab with a given URL.
 
@@ -625,6 +627,7 @@ class TabbedBrowser(QWidget):
                          - Explicitly opened tabs are at the very right
                            (related=False)
             idx: The index where the new tab should be opened.
+            desktop_file_name: Desktop entry name if the tab opens in a new window.
 
         Return:
             The opened WebView instance.
@@ -638,7 +641,8 @@ class TabbedBrowser(QWidget):
         prev_focus = QApplication.focusWidget()
 
         if config.val.tabs.tabs_are_windows and self.widget.count() > 0:
-            window = mainwindow.MainWindow(private=self.is_private)
+            window = mainwindow.MainWindow(private=self.is_private,
+                                           desktop_file_name=desktop_file_name)
             tab = window.tabbed_browser.tabopen(
                 url=url, background=background, related=related)
             window.show()

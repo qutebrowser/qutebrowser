@@ -145,11 +145,11 @@ class IPCServer(QObject):
     Signals:
         got_args: Emitted when there was an IPC connection and arguments were
                   passed.
-        got_args: Emitted with the raw data an IPC connection got.
+        got_raw: Emitted with the raw data an IPC connection got.
         got_invalid_data: Emitted when there was invalid incoming data.
     """
 
-    got_args = pyqtSignal(list, str, str)
+    got_args = pyqtSignal(list, str, str, object)
     got_raw = pyqtSignal(bytes)
     got_invalid_data = pyqtSignal()
 
@@ -344,7 +344,13 @@ class IPCServer(QObject):
         cwd = json_data.get('cwd', '')
         assert cwd is not None
 
-        self.got_args.emit(args, target_arg, cwd)
+        desktop_file_name = json_data.get('desktop_file_name')
+        if desktop_file_name is not None and not isinstance(desktop_file_name, str):
+            log.ipc.error("Invalid desktop_file_name: {}".format(decoded.strip()))
+            self._handle_invalid_data()
+            return
+
+        self.got_args.emit(args, target_arg, cwd, desktop_file_name)
 
     def _get_socket(self, warn=True):
         """Get the current socket for on_ready_read.
@@ -462,7 +468,8 @@ class IPCServer(QObject):
         self._server = None
 
 
-def send_to_running_instance(socketname, command, target_arg, *, socket=None):
+def send_to_running_instance(socketname, command, target_arg, *,
+                             desktop_file_name=None, socket=None):
     """Try to send a commandline to a running instance.
 
     Blocks for CONNECT_TIMEOUT ms.
@@ -471,6 +478,7 @@ def send_to_running_instance(socketname, command, target_arg, *, socket=None):
         socketname: The name which should be used for the socket.
         command: The command to send to the running instance.
         target_arg: --target command line argument
+        desktop_file_name: --desktop-file-name command line argument.
         socket: The socket to read data from, or None.
 
     Return:
@@ -488,6 +496,8 @@ def send_to_running_instance(socketname, command, target_arg, *, socket=None):
         json_data = {'args': command, 'target_arg': target_arg,
                      'version': qutebrowser.__version__,
                      'protocol_version': PROTOCOL_VERSION}
+        if desktop_file_name is not None:
+            json_data['desktop_file_name'] = desktop_file_name
         try:
             cwd = os.getcwd()
         except OSError:
@@ -536,7 +546,8 @@ def send_or_listen(args):
         socketname = _get_socketname(args.basedir)
         try:
             sent = send_to_running_instance(socketname, args.command,
-                                            args.target)
+                                            args.target,
+                                            desktop_file_name=args.desktop_file_name)
             if sent:
                 return None
             log.init.debug("Starting IPC server...")
@@ -548,7 +559,8 @@ def send_or_listen(args):
             log.init.debug("Got AddressInUseError, trying again.")
             time.sleep(0.5)
             sent = send_to_running_instance(socketname, args.command,
-                                            args.target)
+                                            args.target,
+                                            desktop_file_name=args.desktop_file_name)
             if sent:
                 return None
             else:

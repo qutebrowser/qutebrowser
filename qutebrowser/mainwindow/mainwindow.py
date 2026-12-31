@@ -14,7 +14,7 @@ from collections.abc import MutableSequence
 from qutebrowser.qt import machinery
 from qutebrowser.qt.core import (pyqtBoundSignal, pyqtSlot, QRect, QPoint, QTimer, Qt,
                           QCoreApplication, QEventLoop, QByteArray)
-from qutebrowser.qt.widgets import QWidget, QVBoxLayout, QSizePolicy
+from qutebrowser.qt.widgets import QApplication, QWidget, QVBoxLayout, QSizePolicy
 from qutebrowser.qt.gui import QPalette
 
 from qutebrowser.commands import runners
@@ -35,7 +35,8 @@ win_id_gen = itertools.count(0)
 
 def get_window(*, via_ipc: bool,
                target: str,
-               no_raise: bool = False) -> "MainWindow":
+               no_raise: bool = False,
+               desktop_file_name: str | None = None) -> "MainWindow":
     """Helper function for app.py to get a window id.
 
     Args:
@@ -43,6 +44,7 @@ def get_window(*, via_ipc: bool,
         target: Where/how to open the window (via setting, command-line or
                 override).
         no_raise: suppress target window raising
+        desktop_file_name: Desktop entry name for a new window.
 
     Return:
         The MainWindow that was used to open URL
@@ -62,7 +64,7 @@ def get_window(*, via_ipc: bool,
 
     # Otherwise, or if no window was found, create a new one
     if window is None:
-        window = MainWindow(private=is_private)
+        window = MainWindow(private=is_private, desktop_file_name=desktop_file_name)
         window.should_raise = not no_raise
 
     return window
@@ -185,15 +187,18 @@ class MainWindow(QWidget):
     def __init__(self, *,
                  private: bool,
                  geometry: QByteArray | None = None,
-                 parent: QWidget | None = None) -> None:
+                 parent: QWidget | None = None,
+                 desktop_file_name: str | None = None) -> None:
         """Create a new main window.
 
         Args:
             geometry: The geometry to load, as a bytes-object (or None).
             private: Whether the window is in private browsing mode.
             parent: The parent the window should get.
+            desktop_file_name: Desktop entry name for this window, if specified.
         """
         super().__init__(parent)
+        self._desktop_file_name = desktop_file_name
         # Late import to avoid a circular dependency
         # - browsertab -> hints -> webelem -> mainwindow -> bar -> browsertab
         from qutebrowser.mainwindow import tabbedbrowser
@@ -621,6 +626,20 @@ class MainWindow(QWidget):
         self._update_overlay_geometries()
         self._downloadview.updateGeometry()
         self.tabbed_browser.widget.tab_bar().refresh()
+
+    def setVisible(self, visible: bool) -> None:
+        if not visible or self._desktop_file_name is None:
+            super().setVisible(visible)
+            return
+
+        # Qt's Wayland plugin reads the application-wide name when showing
+        # the native surface. Restore the process default after it does so.
+        previous_name = QApplication.desktopFileName()
+        QApplication.setDesktopFileName(self._desktop_file_name)
+        try:
+            super().setVisible(visible)
+        finally:
+            QApplication.setDesktopFileName(previous_name)
 
     def showEvent(self, e):
         """Extend showEvent to register us as the last-visible-main-window.

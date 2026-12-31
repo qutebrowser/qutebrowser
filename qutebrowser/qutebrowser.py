@@ -75,7 +75,6 @@ def get_argparser():
                         "If both are set, the command line argument takes "
                         "precedence.")
     parser.add_argument('--desktop-file-name',
-                        default="org.qutebrowser.qutebrowser",
                         help="Set the base name of the desktop entry for this "
                         "application. Used to set the app_id under Wayland. See "
                         "https://doc.qt.io/qt-6/qguiapplication.html#desktopFileName-prop")
