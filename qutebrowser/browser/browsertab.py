@@ -1037,7 +1037,6 @@ class AbstractTab(QWidget):
                  mode_manager: 'modeman.ModeManager',
                  private: bool,
                  parent: QWidget | None = None) -> None:
-        utils.unused(mode_manager)  # needed for mypy
         self.is_private = private
         self.win_id = win_id
         self.tab_id = next(tab_id_gen)
@@ -1055,7 +1054,7 @@ class AbstractTab(QWidget):
         self._progress = 0
         self._load_status = usertypes.LoadStatus.none
         self._tab_event_filter = eventfilter.TabEventFilter(
-            self, parent=self)
+            self, mode_manager, parent=self)
         self.backend: usertypes.Backend | None = None
 
         # If true, this tab has been requested to be removed (or is removed).
