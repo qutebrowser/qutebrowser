@@ -604,6 +604,14 @@ content.fullscreen.window:
   desc: >-
     Limit fullscreen to the browser window (does not expand to fill the screen).
 
+content.fullscreen.show_tabs:
+  type: Bool
+  default: false
+  desc: >-
+    Respect `tabs.show` during windowed content fullscreen. Requires
+    `content.fullscreen.window` to be enabled. If disabled, the tab bar is
+    hidden during content fullscreen.
+
 content.fullscreen.overlay_timeout:
   type:
     name: Int

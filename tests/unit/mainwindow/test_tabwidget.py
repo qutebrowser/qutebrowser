@@ -162,6 +162,54 @@ class TestTabWidget:
             widget.addTab(fake_web_tab(), 'foobar' + str(i))
         assert not widget.tabBar().isVisible()
 
+    @pytest.mark.parametrize("windowed", [True, False])
+    @pytest.mark.parametrize("show_tabs", [True, False])
+    @pytest.mark.parametrize("fullscreen", [True, False])
+    @pytest.mark.parametrize("show,count,visible", [
+        ("always", 1, True),
+        ("never", 2, False),
+        ("multiple", 1, False),
+        ("multiple", 2, True),
+        ("switching", 2, False),
+    ])
+    def test_fullscreen_visibility(self, widget, fake_web_tab, config_stub,
+                                   windowed, show_tabs, fullscreen,
+                                   show, count, visible):
+        config_stub.val.content.fullscreen.window = windowed
+        config_stub.val.content.fullscreen.show_tabs = show_tabs
+        config_stub.val.tabs.show = show
+        for _ in range(count):
+            widget.addTab(fake_web_tab(), "tab")
+        widget.currentWidget().data.fullscreen = fullscreen
+        widget.tabBar().maybe_hide()
+        expected = visible and (not fullscreen or (windowed and show_tabs))
+        assert widget.tabBar().isVisible() == expected
+
+    def test_windowed_fullscreen_switch_and_exit(self, widget, fake_web_tab,
+                                                config_stub):
+        config_stub.val.content.fullscreen.window = True
+        tab = fake_web_tab()
+        widget.addTab(tab, "fullscreen")
+        widget.addTab(fake_web_tab(), "normal")
+        tab.data.fullscreen = True
+        widget.tabBar().maybe_hide()
+        assert not widget.tabBar().isVisible()
+
+        config_stub.val.content.fullscreen.show_tabs = True
+        assert widget.tabBar().isVisible()
+        widget.setCurrentIndex(1)
+        assert widget.tabBar().isVisible()
+        assert not widget.currentWidget().data.fullscreen
+        widget.setCurrentIndex(0)
+        assert tab.data.fullscreen
+        assert widget.tabBar().isVisible()
+
+        config_stub.val.content.fullscreen.window = False
+        assert not widget.tabBar().isVisible()
+        tab.data.fullscreen = False
+        widget.tabBar().maybe_hide()
+        assert widget.tabBar().isVisible()
+
     @pytest.mark.parametrize("num_tabs", [4, 70])
     @pytest.mark.parametrize("rev", [True, False])
     def test_add_remove_tab_benchmark(self, benchmark, widget,

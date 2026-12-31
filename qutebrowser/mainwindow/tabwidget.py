@@ -444,7 +444,8 @@ class TabBar(QTabBar):
             self._set_icon_size()
         elif option == 'tabs.show_switching_delay':
             self._on_show_switching_delay_changed()
-        elif option == 'tabs.show':
+        elif option in ['tabs.show', 'content.fullscreen.window',
+                        'content.fullscreen.show_tabs']:
             self.maybe_hide()
 
         if option.startswith('colors.tabs.'):
@@ -477,9 +478,11 @@ class TabBar(QTabBar):
         """Hide the tab bar if needed."""
         show = config.val.tabs.show
         tab = self._current_tab()
+        show_fullscreen_tabs = (config.val.content.fullscreen.window and
+                                config.val.content.fullscreen.show_tabs)
         if (show in ['never', 'switching'] or
                 (show == 'multiple' and self.count() == 1) or
-                (tab and tab.data.fullscreen)):
+                (tab and tab.data.fullscreen and not show_fullscreen_tabs)):
             self.hide()
         else:
             self.show()
