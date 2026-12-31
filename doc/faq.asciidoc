@@ -426,7 +426,7 @@ My issue is not listed.::
 
 Using https://github.com/sponsors/The-Compiler[GitHub Sponsors], you can sign
 up for a monthly donation to The-Compiler (qutebrowser's main developer),
-allowing him to work part-time on qutebrowser. If you keep your donation level
+allowing her to work part-time on qutebrowser. If you keep your donation level
 for long enough, you can get some qutebrowser stickers!
 
 Why GitHub Sponsors?::
