@@ -109,6 +109,9 @@ The following userscripts can be found on their own repositories.
 - [qute-translate-popup](https://github.com/JohnBardoe/qute-translate-popup):
   selected text translation, with a qute popup!
   
+- [whichprogram](https://github.com/blogmojo/whichprogram-qutebrowser)
+  checks the current domain for an affiliate program offline using Python 3.
+
 [Zotero]: https://www.zotero.org/
 [Pocket]: https://getpocket.com/
 [Instapaper]: https://www.instapaper.com/
