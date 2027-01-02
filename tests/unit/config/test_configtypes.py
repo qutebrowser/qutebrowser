@@ -1291,6 +1291,10 @@ class TestQtColor:
         ('rgb(1, 2, 3, 4)', 'expected 3 values for rgb'),
         ('rgba(1, 2, 3)', 'expected 4 values for rgba'),
         ('rgb(10%%, 0, 0)', 'must be a valid color value'),
+        ('rgb(300, 0, 0)', 'must be a valid color'),
+        ('rgba(255, 0, 0, 300)', 'must be a valid color'),
+        ('hsv(400, 0, 0)', 'must be a valid color'),
+        ('hsva(400, 0, 0, 2)', 'must be a valid color'),
     ])
     def test_invalid(self, klass, val, msg):
         with pytest.raises(configexc.ValidationError) as excinfo:

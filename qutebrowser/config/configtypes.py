@@ -1090,13 +1090,13 @@ class QtColor(BaseType):
     * `hsv(h, s, v)` / `hsva(h, s, v, a)` (values 0-255, hue 0-359)
     """
 
-    def _parse_value(self, kind: str, val: str) -> int:
+    def _parse_value(self, component: str, val: str) -> int:
         try:
             return int(val)
         except ValueError:
             pass
 
-        mult = 359.0 if kind == 'h' else 255.0
+        mult = 359.0 if component == 'h' else 255.0
         if val.endswith('%'):
             val = val[:-1]
             mult /= 100
@@ -1105,6 +1105,16 @@ class QtColor(BaseType):
             return int(float(val) * mult)
         except ValueError:
             raise configexc.ValidationError(val, "must be a valid color value")
+
+    def _color_components(self, kind: str) -> list[tuple[str, int, int]]:
+        """Return (component, minimum, maximum) for each color component."""
+        bounds: dict[str, list[tuple[str, int, int]]] = {
+            'rgb': [('r', 0, 255), ('g', 0, 255), ('b', 0, 255)],
+            'rgba': [('r', 0, 255), ('g', 0, 255), ('b', 0, 255), ('a', 0, 255)],
+            'hsv': [('h', 0, 359), ('s', 0, 255), ('v', 0, 255)],
+            'hsva': [('h', 0, 359), ('s', 0, 255), ('v', 0, 255), ('a', 0, 255)],
+        }
+        return bounds[kind]
 
     def to_py(self, value: _StrUnset) -> _UnsetNone | QColor:
         self._basic_py_validation(value, str)
@@ -1136,9 +1146,17 @@ class QtColor(BaseType):
                     value,
                     'expected {} values for {}'.format(len(kind), kind))
 
-            int_vals = [self._parse_value(kind, val)
-                        for kind, val in zip(kind, vals)]
-            return conv(*int_vals)
+            components = self._color_components(kind)
+            int_vals = [self._parse_value(component, val)
+                        for (component, _, _), val in zip(components, vals)]
+            for (_component, minimum, maximum), parsed in zip(components, int_vals):
+                if not minimum <= parsed <= maximum:
+                    raise configexc.ValidationError(
+                        value, "must be a valid color")
+            color = conv(*int_vals)
+            if not color.isValid():
+                raise configexc.ValidationError(value, "must be a valid color")
+            return color
 
         color = QColor(value)
         if color.isValid():
