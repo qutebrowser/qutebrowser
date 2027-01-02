@@ -233,6 +233,34 @@ class TestCycle:
         assert config_stub.get(opt) == expected
         assert yaml_value(opt) == expected
 
+    @pytest.mark.parametrize('initial, expected', [
+        # Normal reverse cycling
+        ('blue', 'magenta'),
+        # Wrap around from start of list
+        ('green', 'yellow'),
+        # Value which is not in the list
+        ('red', 'green'),
+    ])
+    def test_cycling_reverse(self, commands, config_stub, yaml_value,
+                             initial, expected):
+        """Run ':config-cycle --reverse' with multiple values."""
+        opt = 'colors.statusbar.normal.bg'
+        config_stub.set_obj(opt, initial)
+        commands.config_cycle(
+            opt, 'green', 'magenta', 'blue', 'yellow', reverse=True)
+        assert config_stub.get(opt) == expected
+        assert yaml_value(opt) == expected
+
+    def test_toggle_reverse(self, commands, config_stub, yaml_value):
+        """Run ':config-cycle --reverse' on a boolean option."""
+        assert not config_stub.val.auto_save.session
+        commands.config_cycle('auto_save.session', reverse=True)
+        assert config_stub.val.auto_save.session
+        assert yaml_value('auto_save.session')
+        commands.config_cycle('auto_save.session', reverse=True)
+        assert not config_stub.val.auto_save.session
+        assert not yaml_value('auto_save.session')
+
     def test_different_representation(self, commands, config_stub):
         """When using a different representation, cycling should work.
 

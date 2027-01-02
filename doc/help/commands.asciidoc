@@ -394,7 +394,7 @@ Set all settings back to their default.
 
 [[config-cycle]]
 === config-cycle
-Syntax: +:config-cycle [*--pattern* 'pattern'] [*--temp*] [*--print*] 'option' ['values' ...]+
+Syntax: +:config-cycle [*--pattern* 'pattern'] [*--temp*] [*--print*] [*--reverse*] 'option' ['values' ...]+
 
 Cycle an option between multiple values.
 
@@ -406,6 +406,7 @@ Cycle an option between multiple values.
 * +*-u*+, +*--pattern*+: The link:configuring{outfilesuffix}#patterns[URL pattern] to use.
 * +*-t*+, +*--temp*+: Set value temporarily until qutebrowser is closed.
 * +*-p*+, +*--print*+: Print the value after setting.
+* +*-r*+, +*--reverse*+: Cycle through the values in reverse order.
 
 [[config-dict-add]]
 === config-dict-add

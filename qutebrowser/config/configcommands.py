@@ -188,7 +188,8 @@ class ConfigCommands:
     @cmdutils.argument('pattern', flag='u')
     def config_cycle(self, option: str, *values: str,
                      pattern: str | None = None,
-                     temp: bool = False, print_: bool = False) -> None:
+                     temp: bool = False, print_: bool = False,
+                     reverse: bool = False) -> None:
         """Cycle an option between multiple values.
 
         Args:
@@ -197,6 +198,7 @@ class ConfigCommands:
             pattern: The link:configuring{outfilesuffix}#patterns[URL pattern] to use.
             temp: Set value temporarily until qutebrowser is closed.
             print_: Print the value after setting.
+            reverse: Cycle through the values in reverse order.
         """
         parsed_pattern = self._parse_pattern(pattern)
 
@@ -219,7 +221,8 @@ class ConfigCommands:
 
         try:
             idx = cycle_values.index(old_value)
-            idx = (idx + 1) % len(cycle_values)
+            step = -1 if reverse else 1
+            idx = (idx + step) % len(cycle_values)
             value = cycle_values[idx]
         except ValueError:
             value = cycle_values[0]
