@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
 from qutebrowser.config import configdata
 from qutebrowser.misc import objects
+from qutebrowser.utils import objreg
 from qutebrowser.browser.webengine import notification
 
 
@@ -135,6 +136,9 @@ class FakeWebEngineNotification(QObject):
         return None
 
     def show(self) -> None:
+        pass
+
+    def click(self) -> None:
         pass
 
 
@@ -279,3 +283,69 @@ class TestDBus:
 
         assert isinstance(dbus_presenter._adapter, FakeNotificationAdapter)
         assert dbus_presenter._adapter.presented == [fake_notification]
+
+
+class TestPresenterFocus:
+
+    """Tests for focusing the matching window/tab on notification click."""
+
+    def test_click_raises_matching_window(
+        self, monkeypatch, stubs, win_registry, tab_registry, fake_notification,
+        config_stub,
+    ):
+        presenter = notification.NotificationBridgePresenter()
+        adapter = FakeNotificationAdapter()
+        presenter._adapter = adapter
+        presenter._active_notifications[1] = fake_notification
+
+        tabbed_browser = stubs.TabbedBrowserStub()
+        tab = stubs.FakeWebTab(url=fake_notification.origin())
+        tabbed_browser.widget.tabs = [tab]
+        window = QObject()
+        objreg.register("tabbed-browser", tabbed_browser, scope="window", window=0)
+        objreg.register("main-window", window, scope="window", window=0)
+
+        raised = []
+        from qutebrowser.mainwindow import mainwindow
+
+        def record_raise(raised_window):
+            raised.append(raised_window)
+
+        monkeypatch.setattr(mainwindow, "raise_window", record_raise)
+
+        presenter._on_adapter_clicked(1)
+
+        assert tabbed_browser.widget.current_index == 0
+        assert raised == [window]
+        objreg.delete("main-window", scope="window", window=0)
+        objreg.delete("tabbed-browser", scope="window", window=0)
+
+    def test_click_no_match_does_not_raise_window(
+        self, monkeypatch, stubs, win_registry, tab_registry, fake_notification,
+        config_stub,
+    ):
+        presenter = notification.NotificationBridgePresenter()
+        presenter._adapter = FakeNotificationAdapter()
+        presenter._active_notifications[1] = fake_notification
+
+        tabbed_browser = stubs.TabbedBrowserStub()
+        other_tab = stubs.FakeWebTab(url=QUrl("https://other.example.org"))
+        tabbed_browser.widget.tabs = [other_tab]
+        window = QObject()
+        objreg.register("tabbed-browser", tabbed_browser, scope="window", window=0)
+        objreg.register("main-window", window, scope="window", window=0)
+
+        raised = []
+        from qutebrowser.mainwindow import mainwindow
+
+        def record_raise(raised_window):
+            raised.append(raised_window)
+
+        monkeypatch.setattr(mainwindow, "raise_window", record_raise)
+
+        presenter._on_adapter_clicked(1)
+
+        assert tabbed_browser.widget.current_index is None
+        assert raised == []
+        objreg.delete("main-window", scope="window", window=0)
+        objreg.delete("tabbed-browser", scope="window", window=0)

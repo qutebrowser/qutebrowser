@@ -530,6 +530,9 @@ class TabWidgetStub(QObject):
                              "None!")
         return self.current_index
 
+    def setCurrentIndex(self, idx):
+        self.current_index = idx
+
     def currentWidget(self):
         idx = self.currentIndex()
         if idx == -1:
