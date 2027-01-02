@@ -96,6 +96,25 @@ def cmd_run_with_count(count_arg: int, command: str, win_id: int,
     runners.CommandRunner(win_id).run(command, count_arg * count)
 
 
+@cmdutils.register(no_cmd_split=True, no_replace_variables=True)
+@cmdutils.argument('win_id', value=cmdutils.Value.win_id)
+@cmdutils.argument('count', value=cmdutils.Value.count)
+def cmd_if_count(with_count: str, without_count: str, win_id: int,
+                 count: int | None = None) -> None:
+    """Run one command with a count, or another one without a count.
+
+    Args:
+        with_count: The command to run with the count, if one was given.
+        without_count: The command to run if no count was given.
+        count: The count given to this command.
+    """
+    commandrunner = runners.CommandRunner(win_id)
+    if count is None:
+        commandrunner.run(without_count)
+    else:
+        commandrunner.run(with_count, count)
+
+
 @cmdutils.register()
 def clear_messages() -> None:
     """Clear all message notifications."""

@@ -62,3 +62,24 @@ def tabbed_browser(stubs, win_registry):
 def test_version(tabbed_browser, qapp):
     utilcmds.version(win_id=0)
     assert tabbed_browser.loaded_url == QUrl('qute://version/')
+
+
+def test_cmd_if_count_without_count(mocker):
+    runner_mock = mocker.patch('qutebrowser.misc.utilcmds.runners.CommandRunner')
+    utilcmds.cmd_if_count('tab-focus', 'tab-next', win_id=0)
+    runner_mock.assert_called_once_with(0)
+    runner_mock.return_value.run.assert_called_once_with('tab-next')
+
+
+def test_cmd_if_count_with_count(mocker):
+    runner_mock = mocker.patch('qutebrowser.misc.utilcmds.runners.CommandRunner')
+    utilcmds.cmd_if_count('tab-focus', 'tab-next', win_id=0, count=3)
+    runner_mock.assert_called_once_with(0)
+    runner_mock.return_value.run.assert_called_once_with('tab-focus', 3)
+
+
+def test_cmd_if_count_zero_count(mocker):
+    runner_mock = mocker.patch('qutebrowser.misc.utilcmds.runners.CommandRunner')
+    utilcmds.cmd_if_count('tab-focus', 'tab-next', win_id=0, count=0)
+    runner_mock.assert_called_once_with(0)
+    runner_mock.return_value.run.assert_called_once_with('tab-focus', 0)

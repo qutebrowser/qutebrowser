@@ -19,6 +19,12 @@ breaking changes (such as renamed commands) can happen in minor releases.
 v3.8.0 (unreleased)
 -------------------
 
+Added
+~~~~~
+
+- New `:cmd-if-count` command which runs one command with the given count and
+  another one without a count (#7213).
+
 Removed
 ~~~~~~~
 

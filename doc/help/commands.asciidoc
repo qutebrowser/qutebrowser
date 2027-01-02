@@ -44,6 +44,7 @@ possible to run or bind multiple commands by separating them with `;;`.
 |<<click-element,click-element>>|Click the element matching the given filter.
 |<<close,close>>|Close the current window.
 |<<cmd-edit,cmd-edit>>|Open an editor to modify the current command.
+|<<cmd-if-count,cmd-if-count>>|Run one command with a count, or another one without a count.
 |<<cmd-later,cmd-later>>|Execute a command after some time.
 |<<cmd-repeat,cmd-repeat>>|Repeat a given command.
 |<<cmd-repeat-last,cmd-repeat-last>>|Repeat the last executed command.
@@ -300,6 +301,23 @@ Open an editor to modify the current command.
 
 ==== optional arguments
 * +*-r*+, +*--run*+: Run the command if the editor exits successfully.
+
+[[cmd-if-count]]
+=== cmd-if-count
+Syntax: +:cmd-if-count 'with-count' 'without-count'+
+
+Run one command with a count, or another one without a count.
+
+==== positional arguments
+* +'with-count'+: The command to run with the count, if one was given.
+* +'without-count'+: The command to run if no count was given.
+
+==== count
+The count given to this command.
+
+==== note
+* With this command, +;;+ is interpreted literally instead of splitting off a second command.
+* This command does not replace variables like +\{url\}+.
 
 [[cmd-later]]
 === cmd-later

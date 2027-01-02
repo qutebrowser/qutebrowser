@@ -63,6 +63,19 @@ Feature: Miscellaneous utility commands exposed to the user.
         And the message "run-with-count test 2" should be shown
         And the message "run-with-count test 2" should be shown
 
+    ## :cmd-if-count
+
+    Scenario: :cmd-if-count without count
+        When I run :cmd-if-count "message-info 'has-count'" "message-info 'no-count'"
+        Then the message "no-count" should be shown
+        And "has-count" should not be logged
+
+    Scenario: :cmd-if-count with count
+        When I run :cmd-if-count "message-info 'has-count'" "message-info 'no-count'" with count 2
+        Then the message "has-count" should be shown
+        And the message "has-count" should be shown
+        And "no-count" should not be logged
+
     ## :message-*
 
     Scenario: :message-error
